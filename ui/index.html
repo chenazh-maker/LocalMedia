@@ -944,8 +944,47 @@ body[data-theme=pop] .metric b{font-weight:900}
 body[data-theme=film] .setting h2{font-weight:600}
 @media(max-width:1140px){#head [data-a=tasks]{max-width:204px}#head{gap:6px}#head button{font-size:12px;padding-inline:8px}.hero-actions .btn{padding-inline:10px}.metrics{gap:7px}}
 @media(max-height:715px){.hero-actions .btn{height:37px}.feature h3{font-size:15px}.feature p{line-height:1.5}.sidebar #nav{min-height:0;overflow-y:auto}.topbar{padding-top:12px}}
+
+.langGrid{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr)) auto;gap:16px;align-items:end}
+.nfoOptions{border-top:1px solid var(--line);padding-top:12px}
+.nfoOptions summary{cursor:pointer;font-weight:600}
+.nfoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:15px 0}
+.nfoGrid label{display:flex;align-items:center;gap:6px}
+.nfoDiff{border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:left;margin:10px 0;line-height:1.55}
+.nfoDiff>div{display:grid;grid-template-columns:105px 1fr 1fr;gap:12px;padding:8px 12px;border-top:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}
+.nfoDiff>div:first-child{background:var(--tint);border:0;font-weight:600}
+.nfoDiff>div span:last-child{color:var(--link)}
+.nfoTerms>div{grid-template-columns:1fr 1fr 1fr 1.2fr}
+.langGrid label{display:grid;gap:6px;min-width:0;font-weight:600}
+.langGrid select{width:100%;min-width:0}
+html:lang(en) body{grid-template-columns:214px minmax(0,1fr)}
+html:lang(en) #nav .nav-item{padding-inline:10px;font-size:14px;letter-spacing:0;gap:9px;white-space:normal;text-align:left;line-height:1.18}
+html:lang(en) .brand-text strong{font:700 18px 'Segoe UI'}
+html:lang(en) .brand-text em{font-size:9px;letter-spacing:.15em}
+html:lang(en) .nav-label{letter-spacing:.06em}
+html:lang(en) #body .hero-copy h2{font-size:clamp(24px,2.45vw,34px);line-height:1.2}
+html:lang(en) #body .hero-copy p{font-size:14px;line-height:1.55;max-width:560px}
+html:lang(en) #body .feature h3{font-size:16px}
+html:lang(en) #body .feature p{font-size:13px;line-height:1.4}
+html:lang(en) #body .feature{height:auto;min-height:150px}
+html:lang(en) #head{flex-wrap:wrap;gap:8px}
+html:lang(en) #head h1{font-size:22px;letter-spacing:0}
+html:lang(en) #body .metric{padding:8px;gap:4px;white-space:normal}
+html:lang(en) #body .metric span{font-size:12px;line-height:1.18;text-align:left}
+html:lang(en) #body .metric b{font-size:19px}
+html:lang(en) .actions,html:lang(en) .hero-actions,html:lang(en) .end,html:lang(en) .rowline{flex-wrap:wrap}
+html:lang(en) #body .strip button{padding:8px 10px;font-size:13px}
+html:lang(en) .rowline>span{min-width:126px}
+html:lang(en) .rowline p{min-width:170px}
+html:lang(en) th,html:lang(en) td{padding-inline:7px}
+html:lang(en) .tableWrap .link{padding-inline:4px}
+html:lang(en) .badge{white-space:normal;line-height:1.25;font-size:11px}
+html:lang(en) .netmode{font-size:13px;white-space:normal;line-height:1.3}
+html:lang(en) #box .end button{white-space:normal;line-height:1.3;min-height:32px;height:auto}
+@media(max-width:1170px){html:lang(en) body{grid-template-columns:184px minmax(0,1fr)}html:lang(en) #nav .nav-item{font-size:13px;padding-inline:6px}html:lang(en) .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}html:lang(en) .hero-actions{gap:6px}html:lang(en) .sidebar{padding-inline:6px}html:lang(en) #body .hero .hero-copy{width:100%}}
+@media(max-width:950px){.langGrid{grid-template-columns:1fr 1fr}}
 </style></head>
-<body data-theme="mint"><aside class="sidebar"><div id="brand" class="brand" data-a="nav" data-v="home" title="返回影片工作台"><span class="brand-mark"><i class="brand-img"></i></span><div class="brand-text"><strong>本地影音</strong><em>LOCAL MEDIA</em></div></div><div id="nav" class="nav"></div><div class="side-foot"><div id="network"></div><div class="ver">Windows x64 · v0.1.5</div></div></aside>
+<body data-theme="mint"><aside class="sidebar"><div id="brand" class="brand" data-a="nav" data-v="home" title="返回影片工作台"><span class="brand-mark"><i class="brand-img"></i></span><div class="brand-text"><strong>本地影音</strong><em>LOCAL MEDIA</em></div></div><div id="nav" class="nav"></div><div class="side-foot"><div id="network"></div><div class="ver">Windows x64 · v0.1.6</div></div></aside>
 <div id="app" class="main"><header class="topbar" id="head"></header><main id="body"></main><footer class="statusbar"><i class="dot"></i><span id="status" class="cut">就绪</span><span class="spacer"></span></footer></div>
 <div id="jobs" hidden></div><dialog id="foreground"></dialog><dialog id="box"></dialog><dialog id="loading"><div class="inner stack"><h2 id="lt">处理中</h2><progress id="progress"></progress><p id="lp" class="private wrap">准备中…</p><div class="row"><span class="fill muted small">停止后会先核验当前文件，再结束任务。</span><button data-a="stop" id="stopBtn">停止任务</button></div></div></dialog>
 <div id="toast" class="hidden"></div><script>
@@ -957,10 +996,117 @@ const btn=(a,t,k='',cl='',v='',disabled=false)=>'<button data-a="'+a+'" data-v="
 const tag=(s,c='')=>'<span class="badge '+c+'">'+esc(s)+'</span>',check=(id,label,on=false,disabled=false)=>'<label><input type="checkbox" id="'+id+'" '+(on?'checked ':'')+(disabled?'disabled':'')+'>'+esc(label)+'</label>'
 const select=(id,entries,current)=>'<select id="'+id+'">'+entries.map(([k,t])=>'<option value="'+esc(k)+'" '+(k==current?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
 const pages={home:['影片工作台','grid'],dup:['文件管理','copy'],folder:['分文件夹','folder'],fill:['补资料与封面','add'],upgrade:['批量升级','up'],titles:['片名自定义','edit'],sub:['中文字幕','sub'],records:['处理记录','clock'],settings:['设置中心','set']}
-const S={page:'home',root:'',roots:[],filter:0,search:'',pg:0,selection:new Set(),edits:{},scan:null,result:null,config:{Network:'询问',Engine:'1'},privacy:false,source:'',subMode:'',previewSelection:new Set(),picks:{},changed:{},tablePage:0,dict:[],history:[],category:'',media:'both',titleMode:'keep',online:false,translate:false,force:false,unbacked:false}
+const S={page:'home',root:'',roots:[],filter:0,search:'',pg:0,selection:new Set(),edits:{},scan:null,result:null,config:{Network:'询问',Engine:'1'},privacy:false,source:'',subMode:'',previewSelection:new Set(),picks:{},changed:{},tablePage:0,dict:[],history:[],category:'',media:'both',titleMode:'sync',online:false,translate:false,force:false,unbacked:false}
 let pending=null,queue=[],timer,modalResolve=null,busy=false
 const bridge=window.chrome?.webview
 const rootInput=()=>($('#root')?$('#root').value:S.root).trim().replace(/^"|"$/g,'')
+
+const messages = /*LANG_RESOURCE*/{};
+const isEN=()=>S.config.UI==='en'
+const wantEN=()=>S.config.Subs==='en'
+const originalOnly=()=>S.config.Meta==='original'
+const metadataLabel=()=>isEN()?({zh:'Chinese',en:'English',original:'Original'}[S.config.Meta]):({zh:'中文',en:'英文',original:'原文'}[S.config.Meta])
+const missingTrack=r=>r.Sub?.includes(wantEN()?'缺英文':'缺中文')
+function translateLabel(text){
+ if(typeof text!=='string'||!text.match(/[\u3400-\u9fff]/))return text
+ const path=text.search(/[A-Za-z]:[\\/]|\\\\/)
+ if(path>=0)return path?translateLabel(text.slice(0,path))+text.slice(path):text
+ let s=wantEN()?text.replaceAll('中文字幕','英文字幕').replaceAll('缺中文外挂','缺英文外挂'):text
+ if(!isEN())return s
+ const exact=Object.hasOwn(messages,s.trim())?messages[s.trim()]:null
+ if(exact)return s.replace(s.trim(),()=>exact)
+ return s.replace(/[\u3400-\u9fff，、。！？：；“”「」【】…（）·《》]+/g,v=>{
+  if(messages[v])return ' '+messages[v]+' '
+  return v.split(/([，、。！？：；·（）])/g).map(t=>messages[t]||({'。':'. ','，':', ','：':': ','、':', ','；':', ','（':' (','）':')'}[t]??t)).join('')
+ }).replace(/\s+([.,!?])/g,'$1').replace(/[ \t]{2,}/g,' ').replace(/\b1\s+(movies|files|rows|items|videos|metadata entries)\b/g,(_,unit)=>'1 '+(unit==='metadata entries'?'metadata entry':unit.slice(0,-1)))
+}
+function localizeNode(n){
+ if(n.nodeType===3){
+  if(!n.parentElement||n.parentElement.closest('[data-raw],script,style,textarea,#reading,.path-field,small.private,option[data-raw]'))return
+  const s=n.nodeValue,t=translateLabel(s)
+  if(s!==t)n.nodeValue=t
+  return
+ }
+ if(n.nodeType!==1||n.matches('[data-raw],script,style,svg,textarea,#reading'))return
+ for(const k of ['title','placeholder','aria-label']){
+  if(n.hasAttribute(k)){let v=n.getAttribute(k);if(!n.matches('td.private,small.private,.privinput[title]')||k==='placeholder')n.setAttribute(k,translateLabel(v))}
+ }
+ for(const child of n.childNodes)localizeNode(child)
+}
+const uiObserver=new MutationObserver(changes=>{
+ if(!isEN()&&!wantEN())return
+ for(const change of changes){
+  if(change.type==='characterData')localizeNode(change.target)
+  else for(const n of change.addedNodes)localizeNode(n)
+ }
+})
+function applyLanguage(){
+ const en=isEN()
+ document.documentElement.lang=en?'en-US':'zh-CN'
+ document.title=en?'LocalMedia':'本地影音'
+ $('#brand strong').textContent=document.title
+ $('#brand em').textContent=en?'MEDIA LIBRARY':'LOCAL MEDIA'
+ $('#brand').title=en?'Back to library':'返回影片工作台'
+ pages.sub[0]=wantEN()?'英文字幕':'中文字幕'
+ $('#loading #stopBtn').textContent=en?'Stop task':'停止任务'
+ $('#loading .small').textContent=en?'Stopping finishes the current file check first.':'停止后会先核验当前文件，再结束任务。'
+ bridge?.postMessage({Op:'windowLanguage',Value:en?'en':'zh'})
+ if(S.scan?.Rows)for(const r of S.scan.Rows){
+  r.SubZH||=r.Sub
+  r.Sub=wantEN()?(r.SubEN||'未检查'):r.SubZH
+  if(S.config.TitleMap){
+   r.Old=S.config.TitleMap[r.ID]||''
+   if(r.Action==='缺 NFO')r.Title=r.Old
+  }
+ }
+ S.translate=!!S.config.NFO?.Machine
+ S.titleMode=originalOnly()?'keep':'sync';S.unbacked=false;convertState.target='';convertState.mt=!!S.config.NFO?.Machine;if(originalOnly()&&S.extra==='资料语言不匹配')S.extra=''
+ if(originalOnly())S.translate=false
+}
+function nfoOptions(){
+ const p=S.config.NFO||{Source:true,Roman:true,Terms:true}
+ return '<details class="nfoOptions"><summary>NFO 资料语言高级设置</summary><div class="nfoGrid">'+
+ check('useSource','优先使用来源提供的译名和简介',p.Source)+check('keepNative','始终保留日文原名',true,true)+
+ check('useRoman','按来源提供的姓名对照切换演员与导演',p.Roman)+check('useTerms','分类和标签跟随资料语言',p.Terms)+
+ check('useMachine','默认勾选联网翻译日文片名和简介',p.Machine)+'</div><div class="actions">'+btn('nfoTerms','多语言对照表','grid')+'<span class="small muted">人名和厂商不机翻。联网权限仍按左下角设置执行。</span></div></details>'
+}
+function glossary(){
+ const rows=S.config.Terms||[]
+ const head=isEN()?['Chinese','English','Japanese','Other matches']:['中文','英文','日文来源词','其他匹配词']
+ const row=a=>'<div>'+a.map(x=>'<span>'+esc(x||'—')+'</span>').join('')+'</div>'
+ modal(isEN()?'NFO terminology · '+rows.length:'多语言对照表 · '+rows.length,'<p class="small">仅匹配完整分类和标签，未收录的词保留原文。</p><div class="nfoDiff nfoTerms" data-raw>'+row(head)+rows.map(x=>row([x.Zh,x.En,x.Ja,x.Aliases.join(' · ')])).join('')+'</div>','',790,false,'关闭')
+}
+function nfoDiff(x){
+ const warning=x.TitleNotice?'<div class="notice">'+esc(x.TitleNotice)+'</div>':''
+ if(!x.NFOChanges?.length)return warning
+ const labels={title:'显示标题',originaltitle:'原名',actor:'演员',director:'导演',studio:'厂牌',genre:'分类',tag:'标签',plot:'简介',year:'年份',premiered:'发行日期'}
+ return warning+'<div class="nfoDiff"><div><span>字段</span><span>原有内容</span><span>写入后</span></div>'+x.NFOChanges.map(r=>'<div><b>'+esc(labels[r.Field]||r.Field)+'</b><span data-raw>'+esc(r.Before||'—')+'</span><span data-raw>'+esc(r.After||'—')+'</span></div>').join('')+'</div>'
+}
+function languageView(){
+ const p=S.config.Languages||{UI:'system',Meta:'auto',Subs:'auto'}
+ const options=[['auto','跟随界面'],['zh','中文'],['en','英文']]
+ return '<section class="panel stack languages"><h2>语言与地区</h2><div class="langGrid">'+
+ [['软件界面语言','uiLang',[['system','跟随系统'],['zh','简体中文'],['en','English']],p.UI],
+ ['影片资料语言','metaLang',[...options,['original','保留原文']],p.Meta],
+ ['目标字幕语言','subLang',options,p.Subs]].map(([name,id,o,current])=>'<label>'+name+select(id,o,current)+'</label>').join('')+
+ btn('saveLanguages','保存语言','check','primary')+'</div><p class="small">切换语言不会改写影片、字幕或现有资料。</p>'+nfoOptions()+'</section>'
+}
+async function saveLanguages(){
+ if(busy||hold||waiting.length||running||S.result?.Token)throw Error('请先完成或取消队列中的任务，再更改权限与设置。')
+ const Languages={UI:$('#uiLang').value,Meta:$('#metaLang').value,Subs:$('#subLang').value}
+ const meta=Languages.Meta==='auto'?(Languages.UI==='system'?S.config.SystemUI:Languages.UI):Languages.Meta
+ if(meta!==S.config.Meta&&Object.keys(S.edits).length)throw Error('先保存或撤销片名草稿再切换资料语言。')
+ const NFO={Source:$('#useSource').checked,Roman:$('#useRoman').checked,Terms:$('#useTerms').checked,Machine:$('#useMachine').checked}
+ const result=await rpc({Op:'languages',Languages,NFO})
+ const switchTrack=S.config.Subs!==result.Data.Subs
+ S.config=result.Data
+ if(switchTrack){S.pg=0;S.subMode='';S.previewSelection.clear();if(S.filter===5)S.selection.clear()}
+ applyLanguage()
+ delete S.config.TitleMap
+ render()
+ status('已保存语言设置');note('已保存语言设置')
+}
+
 function next(){if(pending||!queue.length)return;pending=queue.shift();bridge.postMessage(pending.q)}
 function rpc(q){return new Promise((resolve,reject)=>{if(!bridge)return reject(Error('请通过 LocalMedia.exe 启动桌面程序'));queue.push({q,resolve,reject});next()})}
 bridge?.addEventListener('message',e=>{
@@ -1011,9 +1157,43 @@ function welcome(){
  return '<section class="card hero">'+drawing+'<div class="hero-copy"><div class="hero-eyebrow">本机扫描<i>/</i>无需登录</div><h2>从一个影片目录开始</h2><p>扫描后可以查看识别结果、检查资料缺项，直接在表格中编辑片名。<br>扫描只读，文件变更先预览再确认。</p><div class="hero-actions">'+(S.config.Demo?btn('demo','载入体验样本','scan','btn btn-primary'):'')+btn('pickScan','选择目录并扫描','folder',S.config.Demo?'btn btn-ghost':'btn btn-primary')+(S.historyRoots?.length?btn('history','恢复历史清单','clock','btn btn-ghost'):'')+'</div></div></section><h3 class="section-title">常用操作</h3><div class="feature-grid">'+tile('dup','copy','影片查重','检查一个总目录或对比多个目录，生成 Excel 报告。')+tile('fill','art','资料与封面','按需补充 NFO 或缺失封面，已有图片默认保留。')+tile('sub','sub','外挂中文字幕','离线检查、匹配本地字幕，或按番号检索候选。')+'</div>'
 }
 
-function filters(){return [['全部目标',r=>true],['本次新增',r=>r.New],['缺 NFO',r=>r.Action==='缺 NFO'],['缺封面',r=>r.Art==='缺图'],['低清封面',r=>r.Art.includes('低清')],['缺中文外挂',r=>r.Sub.includes('缺中文')],['待核对',r=>!ignored.has(r.Key)&&(r.Review||r.Sub==='待核对'||r.Action==='缺原名')]]}
+function filters(){return [['全部目标',r=>true],['本次新增',r=>r.New],['缺 NFO',r=>r.Action==='缺 NFO'],['缺封面',r=>r.Art==='缺图'],['低清封面',r=>r.Art.includes('低清')],['缺中文外挂',r=>missingTrack(r)],['待核对',r=>!ignored.has(r.Key)&&(r.Review||(r.Sub==='待核对'||r.Sub==='未检查')||r.Action==='缺原名')]]}
+const converting=()=>S.page==='fill'&&S.section==='language'&&!S.historical
+const existingNFO=x=>x.Action==='已有'||x.Action==='缺原名'
+const conversionFields=[['title','显示标题'],['plot','简介'],['actor','演员'],['director','导演'],['studio','厂牌'],['genre','分类'],['tag','标签']]
+const convertState={target:'',scope:'all',fields:new Set(conversionFields.map(([k])=>k)),mt:false}
+const conversionTarget=()=>convertState.target||(originalOnly()?isEN()?'en':'zh':S.config.Meta)
+function scriptLanguage(text){
+ const s=String(text||'').trim().replace(/^\[?[a-z]{2,12}[-_]\d{2,8}\]?(?=\s|$)/i,'').trim()
+ if(/[ぁ-ヿ]/.test(s))return 'ja'
+ if(/[\u3400-\u9fff]/.test(s))return 'zh'
+ if(/[a-z]{2}/i.test(s))return 'en'
+ return ''
+}
+function languageDiff(r,target){
+ if(!existingNFO(r)||!['zh','en'].includes(target))return false
+ const title=scriptLanguage(r.Title),plot=scriptLanguage(r.Plot)
+ return !!(title&&title!==target||plot&&plot!==target)
+}
+function languageEstimate(r){
+ const t=scriptLanguage(r.Title),p=scriptLanguage(r.Plot)
+ if(t&&p&&t!==p)return '混合语言'
+ const lang=t||p
+ return ({en:'英文',zh:'中文',ja:'日文'})[lang]||'未知'
+}
+function conversionPanel(){
+ const target=conversionTarget(),list=(S.scan?.Rows||[]).filter(existingNFO),diff=list.filter(x=>languageDiff(x,target)).length
+ const actionLabel=isEN()?'Preview conversion':'预览转换'
+ const allLabel=isEN()?'Existing NFO · '+list.length:'已有 NFO · '+list.length
+ const otherLabel=(isEN()?'Potential mismatch · ':'资料语言不匹配 · ')+diff
+ return '<section class="panel stack convertPanel"><div class="actions"><h2>资料语言转换</h2><span class="spacer"></span><label>目标语言　'+select('convertTarget',[['zh','中文'],['en','英文']],target)+'</label>'+select('convertScope',[['all',allLabel],['diff',otherLabel]],convertState.scope)+btn('localizeNFO',actionLabel,'scan','primary','convert',!S.scan)+'</div>'+
+ '<div class="actions">'+conversionFields.map(([key,name])=>check('cf_'+key,name,convertState.fields.has(key))).join('')+'</div>'+
+ '<div class="actions small">'+check('convertMT','翻译日文原名和可用简介',networkAllowed()&&convertState.mt,!networkAllowed()||!convertState.fields.has('title')&&!convertState.fields.has('plot'))+'<span class="muted">仅本次转换，原名和封面不变。确认后先备份。</span></div>'+
+ '<p class="small muted">按标题和简介文字估计语言，识别结果仅供筛选。</p></section>'
+}
 function extraMatch(r){
  switch(S.extra){
+ case '资料语言不匹配':return languageDiff(r,S.config.Meta)
  case '已确认':return r.Confirmed
  case '缺原名':return r.Action==='缺原名'
  case '缺片名':return !r.Title
@@ -1023,16 +1203,26 @@ function extraMatch(r){
  default:return true
  }
 }
-function filtered(){let s=S.search.toLowerCase().trim();return (S.scan?.Rows||[]).filter(r=>extraMatch(r)&&filters()[S.filter][1](r)&&(!s||[r.ID,r.Title,r.Path,r.Old,r.Original,r.Detail,r.Action,r.State,r.Sub,S.edits[r.Key]].join(' ').toLowerCase().includes(s)))}
+function filtered(){let s=S.search.toLowerCase().trim();return (S.scan?.Rows||[]).filter(r=>(converting()?existingNFO(r)&&(convertState.scope==='all'||languageDiff(r,conversionTarget())):extraMatch(r)&&filters()[S.filter][1](r))&&(!s||[r.ID,r.Title,r.Path,r.Old,r.Original,r.Detail,r.Action,r.State,r.Sub,r.Plot,translateLabel(r.State),translateLabel(r.Sub),translateLabel(r.Action),S.edits[r.Key]].join(' ').toLowerCase().includes(s)))}
 const picked=()=>filtered().filter(r=>S.selection.has(r.Key)&&r.Can).map(r=>r.Key)
 const pickedEdits=keys=>Object.fromEntries(keys.filter(k=>k in S.edits).map(k=>[k,S.edits[k]]))
 const tableKeys=rows=>rows.map(r=>r.Key)
 const netSelect=()=>'<span class="small muted">'+(networkAllowed()?'按左下角联网权限检索':'仅使用本机缓存')+'</span>'
+function upgradeTitles(){
+ const sync=S.titleMode==='sync'
+ const choices=[...(originalOnly()?[]:[['sync',isEN()?'Match title to metadata language':'片名跟随资料语言']]),['keep','保留显示标题'],['reset','按本机名或原名重写'],...(originalOnly()?[]:[['translate','重译标题并更新资料']])]
+ return select('titleMode',choices,S.titleMode)+(sync?check('translate','缺少译名时联网翻译日文原名和可用简介',S.translate&&networkAllowed(),!networkAllowed()):'')
+}
 function workbench(){
  let top=pathbar()
  if(S.stale&&S.scan)top+='<div class="notice">文件可能有变化。表格保留上次扫描结果与未提交草稿，请先导出 Excel，再重新扫描后执行写入。</div>'
  if(tool()==='titles'&&!S.historical)top+='<div class="row actions"><h3>在表格中编辑显示标题</h3><span class="spacer"></span>'+btn('dict','本机片名表','file')+'</div>'
- if(!S.scan)return top+(['fill','upgrade'].includes(S.page)?toolStrip()+'<div class="hint">选好媒体目录并扫描后，在当前栏目核对资料、封面及候选。</div>':'')+(tool()==='sub'?offlineTip()+subTools():'')+welcome()
+ if(converting()){
+  top+=toolStrip()+conversionPanel()+offlineTip()
+  if(!S.scan)return top+'<div class="hint">请选择目录并扫描，勾选已有 NFO 的影片。</div>'
+  return top+'<section class="panel listing"><div class="row toolbar"><input id="search" class="fill" placeholder="搜索番号、片名、演员或路径" value="'+esc(S.search)+'"><span class="small muted">仅处理勾选的影片和字段</span></div><div id="mainTable" class="tableWrap"></div><div id="mainPager" class="pager"></div></section>'
+ }
+ if(!S.scan)return top+(['fill' ,'upgrade'].includes(S.page)?toolStrip()+'<div class="hint">选好媒体目录并扫描后，在当前栏目核对资料、封面及候选。</div>':'')+(tool()==='sub'?offlineTip()+subTools():'')+welcome()
  const rows=S.scan.Rows||[]
  top+='<div class="metrics">'+filters().map(([name,fn],i)=>'<button data-a="filter" data-v="'+i+'" class="metric '+(S.filter===i?'on':'')+'"><span>'+name+'</span><b>'+rows.filter(fn).length+'</b></button>').join('')+'</div>'
  top+=toolStrip()
@@ -1040,9 +1230,10 @@ function workbench(){
  if(!S.historical&&tool()==='sub')top+=subTools()
  if(!S.historical&&(tool()==='fill'||tool()==='upgrade')&&!(S.page==='fill'&&S.section==='fill')){
   let u=tool()==='upgrade'
-  top+='<div class="panel stack"><div class="actions">'+select('scope',[['both','资料和封面'],['nfo','仅 NFO'],['art','仅封面']],S.media)+netSelect()+(S.media==='art'?'':u?select('titleMode',[['keep','保留显示标题'],['reset','按本机名或原名重写'],['translate','重译标题并更新资料']],S.titleMode):check('translate','翻译日文原名',S.translate,!networkAllowed()))+'<span class="spacer"></span>'+btn('media',u?'预览批量升级':'预览补缺','scan','primary')+'</div><div class="actions small">'+(u?((S.media!=='nfo'?check('force','允许封面降级',S.force):'')+check('unbacked','本次不备份',S.unbacked)+'<span class="muted">仅处理已有项。单片手选请点行内「选图」。</span>'):'<span class="muted">仅新增缺失文件。缺少可靠原名时保留待处理状态，已有资料与封面不变。</span>')+'</div></div>'
+  top+='<div class="panel stack"><div class="actions">'+(S.media==='art'?'':'<span class="muted small" data-raw>'+(isEN()?'Metadata · ':'资料语言 · ')+metadataLabel()+'</span>')+select('scope',[['both','资料和封面'],['nfo','仅 NFO'],['art','仅封面']],S.media)+netSelect()+(S.media==='art'?'':u?upgradeTitles():(originalOnly()?'<span>翻译关闭，使用原文</span>':check('translate','翻译日文原名和可用简介',S.translate,!networkAllowed())))+'<span class="spacer"></span>'+btn('media',u?'预览批量升级':'预览补缺','scan','primary')+'</div><div class="actions small">'+(u?((S.media!=='nfo'?check('force','允许封面降级',S.force):'')+(S.titleMode==='sync'&&S.media!=='art'?'<span class="muted">同步片名时先备份，已有目标语言标题保留。</span>':check('unbacked','本次不备份',S.unbacked))+'<span class="muted">仅处理已有项。单片手选请点行内「选图」。</span>'):'<span class="muted">仅新增缺失文件。缺少可靠原名时保留待处理状态，已有资料与封面不变。</span>')+'</div></div>'
+  if(!u&&S.media!=='art')top+='<section class="panel actions">'+btn('localizeNFO','只补缺失字段','add','','gaps')+'<span class="muted small">独立处理已有 NFO，自动备份，不改封面。</span></section>'
  }else if(!S.historical&&tool()==='titles'){
-  top+='<div class="actions">'+btn('title','保存本机','file','','local')+btn('title','应用本机名','','','map')+btn('title','翻译 / 重译','','','translate')+btn('undo','撤销草稿')+'<span class="spacer"></span>'+btn('title','预览仅改显示标题','edit','primary','apply')+'</div>'
+  top+='<div class="actions">'+btn('title','保存本机','file','','local')+btn('title','应用本机名','','','map')+btn('title','翻译 / 重译','','','translate',originalOnly())+btn('undo','撤销草稿')+'<span class="spacer"></span>'+btn('title','预览仅改显示标题','edit','primary','apply')+'</div>'
  }
  let search='<input id="search" class="fill" placeholder="搜索番号、片名、演员或路径" value="'+esc(S.search)+'">'
  return top+reviewBar()+'<section class="panel listing"><div class="row toolbar">'+search+btn('moreFilters',S.extra||'更多筛选')+'<span class="spacer"></span>'+(S.historical?'':btn('export','导出 Excel','down'))+(S.historical?'':btn('pinLog','确认历史'))+'</div><div id="mainTable" class="tableWrap"></div><div id="mainPager" class="pager"></div></section>'
@@ -1051,16 +1242,17 @@ function pagesBar(n,pg,label,ns){return '<span class="fill cut">'+esc(label)+'</
 function col(w){return '<col style="width:'+w+'">'}
 function stateTag(t){return tag(t,/失败|异常|冲突/.test(t)?'bad':/待核对|缺|待补|低清/.test(t)?'warn':/齐全|已有|写入|成功|已移动/.test(t)?'':'flat')}
 const chk=(a,k,on,disable=false)=>'<input type="checkbox" data-c="'+a+'" data-k="'+esc(k)+'" aria-label="勾选目标" '+(on?'checked ':'')+(disable?'disabled':'')+'>'
-const cell=(s,privateCell=true)=>'<td class="'+(privateCell?'private':'')+'" title="'+(S.privacy&&privateCell?'':esc(s))+'">'+esc(s||'—')+'</td>'
+const cell=(s,privateCell=true)=>'<td data-raw class="'+(privateCell?'private':'')+'" title="'+(S.privacy&&privateCell?'':esc(s))+'">'+esc(s||'—')+'</td>'
 function drawTable(){
- let list=filtered(),edit=tool()==='titles',art=['home','upgrade','fill'].includes(tool())
+ let list=filtered(),edit=tool()==='titles',convert=converting(),art=!convert&&['home','upgrade','fill'].includes(tool())
  let data=list.slice(S.pg*100,S.pg*100+100)
- let h='<table style="min-width:'+(edit?930:920)+'px"><colgroup>'+['44px','160px','auto',...(edit?['18%','16%','94px','108px']:['87px','118px','96px','90px',art?'120px':'76px'])].map(col).join('')+'</colgroup><thead><tr><th>'+chk('all','',false)+'</th><th>番号 / 文件名</th><th>显示标题'+(edit?' · 可直接编辑':'')+'</th>'+(edit?'<th>原名</th><th>本机片名</th><th>NFO</th><th>操作</th>':'<th>NFO</th><th>主图</th><th>外挂字幕</th><th>资料状态</th><th>操作</th>')+'</tr></thead><tbody>'
+ let h='<table style="min-width:'+(isEN()?1050:(edit?930:920))+'px"><colgroup>'+['44px','160px','auto',...(edit?['18%','16%','94px','108px']:['87px','118px','96px','90px',art?(isEN()?'145px':'120px'):'76px'])].map(col).join('')+'</colgroup><thead><tr><th>'+chk('all','',false)+'</th><th>番号 / 文件名</th><th>显示标题'+(edit?' · 可直接编辑':'')+'</th>'+(edit?'<th>原名</th><th>本机片名</th><th>NFO</th><th>操作</th>':'<th>NFO</th><th>主图</th><th>外挂字幕</th><th>资料状态</th><th>操作</th>')+'</tr></thead><tbody>'
+ if(convert)h='<table style="min-width:710px"><colgroup>'+['44px','155px','auto','105px','24%','85px'].map(col).join('')+'</colgroup><thead><tr><th>'+chk('all','',false)+'</th><th>番号 / 文件名</th><th>显示标题</th><th>语言估计</th><th>原名</th><th>操作</th></tr></thead><tbody>'
  for(let r of data){
   let k=r.Key,sel=(inReview()?marks:S.selection).has(k),title=S.edits[k]??r.Title
   h+='<tr data-key="'+k+'" class="'+(sel?'sel':'')+'"><td>'+chk('row',k,sel,inReview()?!r.CanReview:!r.Can)+'</td><td><b>'+esc(r.ID||'未识别')+'</b>'+ (r.New?tag('新'):'')+' <small style="display:inline">'+esc(r.Group)+'</small><small class="private" title="'+(S.privacy?'':esc(r.Path))+'">'+esc(r.Name)+'</small></td>'
   h+=(edit&&r.Editable?'<td><input type="text" data-edit="'+k+'" class="privinput '+(k in S.edits?'edited':'')+'" value="'+esc(title)+'" placeholder="输入片名或批量粘贴" '+(S.privacy?'disabled':running?.q.Op==='scan'?'readonly':'')+'></td>':cell(title))
-  h+=edit?cell(r.Original)+cell(r.Old)+'<td>'+stateTag(r.Action)+'</td>':'<td>'+stateTag(r.Action)+'</td><td>'+stateTag(r.Art)+'</td><td>'+stateTag(r.Sub)+'</td><td>'+stateTag(r.State)+'</td>'
+  h+=convert?'<td>'+tag(languageEstimate(r),languageDiff(r,conversionTarget())?'warn':'flat')+'</td>'+cell(r.Original):edit?cell(r.Original)+cell(r.Old)+'<td>'+stateTag(r.Action)+'</td>':'<td>'+stateTag(r.Action)+'</td><td>'+stateTag(r.Art)+'</td><td>'+stateTag(r.Sub)+'</td><td>'+stateTag(r.State)+'</td>'
   h+='<td>'+btn('detail',r.Review?'核对':'详情','','link',k)+(!inReview()&&art&&r.Can?btn('choose','选图','','link',k):'')+'</td></tr>'
  }
  $('#mainTable').innerHTML=h+'</tbody></table>'+(!data.length?'<div class="noRows">没有符合条件的影片</div>':'')
@@ -1077,13 +1269,13 @@ function dupView(){
  return '<section class="panel stack"><div class="row"><h2 class="fill">影片查重</h2>'+tag('已添加 '+S.roots.length+' 个目录')+'</div><p>添加一个总目录即可检查本层和所有子目录。也可以添加多个互不包含的目录，跨设备对比。仅比较文件名与时间，不会删除任何视频。</p><div class="row dupEntry">'+btn('dupBrowse',S.roots.length?'继续添加':'浏览添加','folder','primary')+'<input class="fill privinput" id="dupPath" aria-label="目录路径" placeholder="目录路径"><button hidden data-a="dupAdd">添加</button>'+(S.scan&&!S.historical&&!S.roots.includes(S.scan.Data.Root)?btn('dupWork','添加工作台目录'):'')+'</div><div>'+S.roots.map((p,i)=>'<div class="rowline"><div class="fill wrap private">'+esc(p)+'</div>'+btn('dupRemove','移除','x','link',i)+'</div>').join('')+'</div><div class="actions">'+select('dupScope',[['all','全范围查重'],['within','目录内部查重'],['across','跨目录查重']],S.dupScope)+select('time',[['修改时间','按修改时间比较'],['创建时间','按创建时间比较']],S.dupTime)+'<input id="suffix" value="'+esc(S.extraSuffix||'')+'" class="fill" placeholder="额外确认的版本后缀，可选，逗号分隔">'+btn('dup','开始查重','copy','primary')+'</div></section><div class="hint">查重结果分为重复影片、单独存在、待核对和扫描异常。自动生成 Excel、CSV 及 HTML 报告。</div>'
 }
 function folderView(){return pathbar(false)+'<div class="panel stack"><h2>将视频移入各自的同名文件夹</h2><p>仅检查当前层。保留文件名及扩展名，不合并已有文件夹。有同名冲突、关联附件或目录异常会跳过。</p><div class="notice">预览不会移动视频。请逐项核对源路径与目标路径，勾选并确认后才会移动。出现异常时停止后续移动。</div><div>'+btn('folder','生成整理预览','folder','primary')+'</div></div>'}
-function settingsView(){return lookSettings()+'<section class="panel stack setting"><h2>网络、字幕与本地索引</h2><div class="rowline"><span>联网权限</span>'+select('networkMode',netModes,S.config.Network)+'<p class="small">仅离线时不会触发询问，可在左下角随时切换。</p></div><div class="rowline"><span>字幕设置</span>'+check('duration','读取视频容器时长辅助匹配',S.config.Duration)+'<p class="small">默认关闭。仅字幕任务读取容器信息，不提取音轨。远程文件会产生读取流量。</p></div><div class="rowline"><span>本地索引</span>'+check('sessionOnly','仅本次保留清单',S.config.SessionOnly)+'<p class="small">默认保存路径及资料状态，可手动恢复。仅会话模式暂停索引读写，保留旧记录。</p></div><div class="rowline"><span>翻译来源</span>'+select('engine',[['1','仅 Google 网页版'],['2','仅 MyMemory'],['3','Google 失败后允许向 MyMemory 发送相同原名']],S.config.Engine)+'<div class="spacer"></div>'+btn('saveSettings','保存设置','check','primary')+'</div><div class="rowline"><span>JavDB 授权</span><div class="fill muted">'+esc(S.config.Login)+'</div>'+btn('login','独立窗口登录')+btn('logout','停用并清除授权')+'</div></section><div class="panel stack setting"><h2>本机资料</h2><div class="actions"><span class="fill">'+esc(S.config.Cache)+'</span>'+btn('history','目录历史','clock')+btn('open','缓存目录','folder','','cache')+btn('open','资料目录','folder','','base')+btn('dict','本机片名表','file')+'</div><p class="wrap private small">'+esc(S.config.Base)+'</p></div><div class="panel stack setting"><h2>识别规则测试</h2><p>识别不会改动文件名。程序目录中的 prefixes.txt 和 catalog.txt 支持维护前缀、番号与别名，下次扫描生效。</p><div class="row"><input class="fill privinput" id="testName" placeholder="粘贴测试文件名，例如 ABC-123【Jasna0.12.1-LTX】.mp4">'+btn('resolve','测试识别','scan')+'</div><div id="recognized" class="private"></div></div>'}
+function settingsView(){return languageView()+lookSettings()+'<section class="panel stack setting"><h2>网络、字幕与本地索引</h2><div class="rowline"><span>联网权限</span>'+select('networkMode',netModes,S.config.Network)+'<p class="small">仅离线时不会触发询问，可在左下角随时切换。</p></div><div class="rowline"><span>字幕设置</span>'+check('duration','读取视频容器时长辅助匹配',S.config.Duration)+'<p class="small">默认关闭。仅字幕任务读取容器信息，不提取音轨。远程文件会产生读取流量。</p></div><div class="rowline"><span>本地索引</span>'+check('sessionOnly','仅本次保留清单',S.config.SessionOnly)+'<p class="small">默认保存路径及资料状态，可手动恢复。仅会话模式暂停索引读写，保留旧记录。</p></div><div class="rowline"><span>翻译来源</span>'+select('engine',[['1','仅 Google 网页版'],['2','仅 MyMemory'],['3','Google 失败后允许向 MyMemory 发送同一待译内容']],S.config.Engine)+'<div class="spacer"></div>'+btn('saveSettings','保存设置','check','primary')+'</div><div class="rowline"><span>JavDB 授权</span><div class="fill muted">'+esc(S.config.Login)+'</div>'+btn('login','独立窗口登录')+btn('logout','停用并清除授权')+'</div></section><div class="panel stack setting"><h2>本机资料</h2><div class="actions"><span class="fill">'+esc(S.config.Cache)+'</span>'+btn('history','目录历史','clock')+btn('open','缓存目录','folder','','cache')+btn('open','资料目录','folder','','base')+btn('dict','本机片名表','file')+'</div><p class="wrap private small">'+esc(S.config.Base)+'</p></div><div class="panel stack setting"><h2>识别规则测试</h2><p>识别不会改动文件名。程序目录中的 prefixes.txt 和 catalog.txt 支持维护前缀、番号与别名，下次扫描生效。</p><div class="row"><input class="fill privinput" id="testName" placeholder="粘贴测试文件名，例如 ABC-123【Jasna0.12.1-LTX】.mp4">'+btn('resolve','测试识别','scan')+'</div><div id="recognized" class="private"></div></div>'}
 function historyView(){return '<div class="row"><p class="fill">预览、执行报告及备份保存在独立的本机记录目录中。</p>'+btn('nav','刷新','clock','','records')+btn('open','打开记录目录','folder','','logs')+'</div><div class="panel">'+(S.history.length?S.history.map(r=>'<div class="rowline"><div class="fill"><b>'+esc(r.Name)+'</b><p class="private wrap small">'+esc(r.Detail||'空目录')+'</p></div>'+btn('open','打开','folder','',r.Key)+'</div>').join(''):'<div class="noRows">暂无任务记录</div>')+'</div>'}
 function reportBtn(dir){return dir?btn('open','打开报告目录','folder','',dir.split(/[\\/]/).pop()):''}
 function resultView(){
  let r=S.result,n=r.Kind,folder=n==='folder',sub=n==='sub',dedup=n==='dedup',offline=S.subMode==='2'&&!r.Token
  let filters=dedup?select('category',[[ '', '全部结果'],...['重复影片','单独存在','待核对','扫描异常'].map(x=>[x,x])],S.category):''
- return '<div class="actions">'+btn('back',r.Token?'取消并返回':'返回'+pageName(S.page),'left')+(S.page!=='home'&&!r.Token?btn('nav','返回影片工作台','grid','','home'):'')+'<h2>'+(r.Token?'核对操作':dedup?'查重结果':offline?'离线检查结果':'处理结果')+'</h2><div class="spacer"></div>'+(folder&&r.Token?folderSelect():'')+filters+reportBtn(r.Dir)+(!r.Token&&S.root&&!S.scan&&r.Kind==='result'?btn('rescan','重新扫描','scan','',''):'')+(offline?btn('singleSub','单片查找 / 替换','sub','primary'):'')+'</div><div class="'+(folder||r.Confirm?.includes('不备份')?'notice':'hint')+' wrap">'+esc(r.Message||'查看每一行的处理状态和说明。')+'</div><section class="panel listing"><div id="planTable" class="tableWrap"></div><div class="pager" id="planPager"></div></section>'+(r.Token?'<div class="row commitbar"><div class="fill" id="summary"></div>'+btn('back','取消')+btn('commit',r.Confirm||'确认执行','check',folder||r.Confirm?.includes('不备份')?'danger':'primary')+'</div>':'')
+ return '<div class="actions">'+btn('back',r.Token?'取消并返回':converting()?'返回资料语言转换':'返回'+pageName(S.page),'left')+(S.page!=='home'&&!r.Token?btn('nav','返回影片工作台','grid','','home'):'')+'<h2>'+(r.Token?'核对操作':dedup?'查重结果':offline?'离线检查结果':'处理结果')+'</h2><div class="spacer"></div>'+(folder&&r.Token?folderSelect():'')+filters+reportBtn(r.Dir)+(!r.Token&&S.root&&!S.scan&&r.Kind==='result'?btn('rescan','重新扫描','scan','',''):'')+(offline?btn('singleSub','单片查找 / 替换','sub','primary'):'')+'</div><div class="'+(folder||r.Confirm?.includes('不备份')?'notice':'hint')+' wrap">'+esc(r.Message||'查看每一行的处理状态和说明。')+'</div><section class="panel listing"><div id="planTable" class="tableWrap"></div><div class="pager" id="planPager"></div></section>'+(r.Token?'<div class="row commitbar"><div class="fill" id="summary"></div>'+btn('back','取消')+btn('commit',r.Confirm||'确认执行','check',folder||r.Confirm?.includes('不备份')?'danger':'primary')+'</div>':'')
 }
 function planList(){return (S.result.Rows||[]).filter(r=>!S.category||r.Group===S.category||r.State===S.category)}
 function drawPlan(){
@@ -1093,7 +1285,7 @@ function drawPlan(){
  for(let x of rows){
   let sel=S.previewSelection.has(x.Key),has=x.Options?.length||x.Editable&&media
   h+='<tr class="'+(sel?'sel':'')+'">'+(canSelect?'<td>'+chk('plan',x.Key,sel,!x.Can)+'</td>':'')+'<td><b>'+esc(x.ID||x.Group||'未识别')+'</b><small class="private">'+esc(x.Name)+'</small></td><td>'+(dedup&&x.Group==='重复影片'?tag('重复影片','warn')+(x.Review?'<br>'+stateTag(x.State):''):stateTag(x.State))+'</td>'
-  const field=v=>'<td class="wrap private">'+esc(v||'—')+'</td>'
+  const field=v=>'<td class="wrap private"'+(title||folder||v===x.Path||v===x.Target||media&&v!==x.Action?' data-raw':'')+'>'+esc(v||'—')+'</td>'
   h+=field(title?x.Old:folder?x.Path:x.Action)+field(title?x.Title:media?[x.Title,x.Art].filter(Boolean).join(' · '):x.Target||x.Path)
   h+='<td class="wrap private small">'+esc(x.Reason||x.Detail||'—')+'</td><td>'+btn('planDetail',has?(media?'编辑':'选字幕'):'详情','','link',x.Key)+'</td></tr>'
  }
@@ -1107,19 +1299,22 @@ function drawPlan(){
  }
 }
 
-const field=(t,v)=>v?'<div class="field"><span>'+esc(t)+'</span><div>'+esc(v)+'</div></div>':''
+const field=(t,v)=>v?'<div class="field"><span>'+esc(t)+'</span><div'+(['文件','目标文件','目标位置','更新前标题','预览标题','写入后标题','当前标题','原名','显示标题','本机片名','简介','同层视频','路径','保存位置'].includes(t)?' data-raw':'')+'>'+esc(v)+'</div></div>':''
 async function loadPics(){
  for(let d of all('#box [data-pic]')){
   if(!d.isConnected||!$('#box').open)return
   try{let img=await rpc({Op:'image',Key:d.dataset.pic});d.innerHTML='<img alt="封面" data-a="zoom" data-v="'+d.dataset.pic+'" src="'+img.Data+'">'}catch{d.textContent='图片加载失败'}
  }
 }
-function summaryRow(x){return '<div>'+field('目标文件',x.Path)+field('当前标题',x.Old)+field('原名',x.Original)+field('显示标题',x.Title)+field('动作',x.Action)+field('目标位置',x.Target)+field('封面',x.Art)+field('外挂字幕',x.Sub)+field('说明',x.Reason)+field('详细信息',x.Detail)+'</div>'}
+function summaryRow(x){
+ const updated=x.State==='已写入并回读'&&x.NFOChanges?.length
+ const preview=S.result?.Kind==='media'&&S.result?.Token
+ return '<div>'+field('目标文件',x.Path)+field(updated||preview?'更新前标题':'当前标题',x.Old)+field('原名',x.Original)+field('简介',x.Plot)+field(updated?'写入后标题':preview?'预览标题':'显示标题',x.Title)+field('动作',x.Action)+field('目标位置',x.Target)+field('封面',x.Art)+field('外挂字幕',x.Sub)+field('说明',x.Reason)+field('详细信息',x.Detail)+'</div>'}
 async function detail(k){
  userVisible()
  let x=S.scan.Rows.find(r=>r.Key===k)
  if(!S.historical&&!S.stale&&(x.CanReview||x.Review))return reviewOne(x)
- let d=modal(x.ID||'影片详情','<div class="row">'+(x.Image?'<div class="poster" data-pic="'+x.Image+'">加载中</div>':'')+'<div class="fill">'+field('文件',x.Path)+field('显示标题',x.Title)+field('原名',x.Original)+field('本机片名',x.Old)+field('资料',x.Action)+field('封面',x.Art)+field('字幕',x.Sub)+field('识别依据',x.Detail)+field('核对结果',x.Reason||x.State)+'</div></div>',x.Can?'查找并比较封面':'',800,false,'关闭')
+ let d=modal(x.ID||'影片详情','<div class="row">'+(x.Image?'<div class="poster" data-pic="'+x.Image+'">加载中</div>':'')+'<div class="fill">'+field('文件',x.Path)+field('显示标题',x.Title)+field('原名',x.Original)+field('简介',x.Plot)+field('本机片名',x.Old)+field('资料',x.Action)+field('封面',x.Art)+field('字幕',x.Sub)+field('识别依据',x.Detail)+field('核对结果',x.Reason||x.State)+'</div></div>',x.Can?'查找并比较封面':'',800,false,'关闭')
  loadPics()
  if(await d)await media(k)
 }
@@ -1129,7 +1324,7 @@ async function planDetail(k){
  let current=S.picks[k]??x.Pick
  if(!media&&opts.length)return readSubs(x,current)
  let options=opts.map(o=>'<div class="option '+(media?'':'sub ')+(o.Index===current?' on':'')+'">'+(media?'<div class="pic" '+(o.Image?'data-pic="'+o.Image+'"':'')+'>'+(o.Image?'加载中':esc(o.Name))+'</div>':'')+'<label><input type="radio" name="opick" value="'+o.Index+'" '+(o.Index===current?'checked ':'')+(o.Disabled?'disabled':'')+'><b>'+esc(o.Name)+'</b></label><div class="wrap muted">'+esc(o.Detail)+'</div></div>').join('')
- let d=modal(x.ID||'操作明细',(options?'<div class="options">'+options+'</div>':'')+(edit?'<label>新增片名<input class="fill" id="pTitle" value="'+esc(x.Title)+'"></label>':'')+summaryRow(x),S.result.Token&&x.Can&&(opts.length||edit)?'应用到预览':'',options?1120:700,false,'关闭')
+ let d=modal(x.ID||'操作明细',(options?'<div class="options">'+options+'</div>':'')+nfoDiff(x)+(edit?'<label>新增片名<input class="fill" id="pTitle" value="'+esc(x.Title)+'"></label>':'')+summaryRow(x),S.result.Token&&x.Can&&(opts.length||edit)?'应用到预览':'',options?1120:700,false,'关闭')
  loadPics()
  if(!await d)return
  let pick=$('input[name=opick]:checked'),selects=new Set(S.previewSelection)
@@ -1144,7 +1339,7 @@ async function planDetail(k){
  }
 }
 async function askNetwork(text){onlineNeeded();if(S.config.Network!=='询问')return true;return modal('允许本轮联网？','<div class="wrap">'+esc(text)+'</div><p>检索不会上传视频或文件路径。写入前仍需另行确认。</p>','允许本轮检索')}
-const engineLabel=()=>({'1':'Google 网页版','2':'MyMemory','3':'Google 网页版，失败后允许工具转发相同原名给 MyMemory'}[S.config.Engine])
+const engineLabel=()=>({'1':'Google 网页版','2':'MyMemory','3':'Google 网页版，失败后允许工具转发同一待译内容给 MyMemory'}[S.config.Engine])
 const currentRoot=()=>{let p=rootInput();if(!p)throw Error('请先选择目录。');return p}
 function workRoot(){if(S.historical)throw Error('历史快照仅供查看，请先扫描核对设备。');let p=currentRoot();if(S.stale)throw Error('请先导出未提交的片名草稿，再重新扫描。');if(!S.scan||S.scan.Data.Root!==p)throw Error('目录已变更，请先重新扫描。');return p}
 function requireKeys(){let a=picked();if(!a.length)throw Error('请先勾选要处理的影片。可用表头复选框选择筛选结果。');return a}
@@ -1154,15 +1349,42 @@ function showResult(r,keep=false){
  if(!keep)S.tablePage=0
  render();status(r.Token?'待确认 · 尚未提交':'任务完成')
 }
+async function localizeNFO(mode){
+ userVisible()
+ const gaps=mode==='gaps',root=workRoot(),selection=new Set(requireKeys())
+ const keys=S.scan.Rows.filter(x=>selection.has(x.Key)&&existingNFO(x)&&(!gaps||x.Gaps)).map(x=>x.Key)
+ if(!keys.length)throw Error('所选影片没有符合条件的已有 NFO。')
+ if(keys.some(k=>k in S.edits))throw Error('所选行中有手填草稿。请先保存草稿，或取消勾选这些行，避免覆盖。')
+ const name=gaps?'只补缺失字段':'资料语言转换',online=networkAllowed()
+ const q={Op:'refresh',Root:root,Mode:'nfo',Text:mode,Keys:keys,Online:online,Translate:false}
+ if(!gaps){
+  if(!converting()||!convertState.fields.size)throw Error('请至少选择一个转换字段。')
+  q.TargetLang=conversionTarget();q.NFOFields=[...convertState.fields]
+  q.Translate=online&&convertState.mt&&(convertState.fields.has('title')||convertState.fields.has('plot'))
+ }else{
+  const msg='<div class="hint" data-raw>'+esc((isEN()?'Target language · ':'目标语言 · ')+metadataLabel()+'　 ·　'+keys.length+' NFO')+'</div><p>仅补充缺失字段，不替换已有内容</p><p>先预览差异，确认后备份原件并写入。原名、日期、编号及封面保持不变。</p>'+netSelect()+(!originalOnly()?check('translateNFO','翻译日文原名和可用简介',online&&S.config.NFO.Machine,!online):'')
+  if(!await modal(name,msg,'预览变更',600))return
+  q.Translate=online&&!!$('#translateNFO')?.checked
+ }
+ if(online&&!await askNetwork('向资料来源提交所选 '+keys.length+' 个目标的番号。'+(q.Translate?'待翻译的原名和可用简介将发送给 '+engineLabel()+'。':'')))return
+ schedule(q,name)
+}
 async function media(k){
  userVisible();let root=workRoot(),one=k&&S.scan.Rows.find(r=>r.Key===k),up=one?!!one.Image:tool()==='upgrade'
- let q={Op:up?'refresh':'fill',Root:root,Mode:one?'art':S.media,Keys:one?[k]:requireKeys(),Manual:!!one,Text:up&&!one?S.titleMode:'keep',Online:networkAllowed(),Translate:!up&&!one&&S.translate&&networkAllowed()&&S.media!=='art',Force:up&&S.force&&tool()==='upgrade'&&(!!one||S.media!=='nfo'),NoBackup:up&&!one&&S.unbacked}
+ let q={Op:up?'refresh':'fill',Root:root,Mode:one?'art':S.media,Keys:one?[k]:requireKeys(),Manual:!!one,Text:up&&!one?S.titleMode:'sync',Online:networkAllowed(),Translate:(!up||S.titleMode==='sync')&&!one&&S.translate&&networkAllowed()&&S.media!=='art',Force:up&&S.force&&tool()==='upgrade'&&(!!one||S.media!=='nfo'),NoBackup:up&&!one&&S.unbacked&&(S.titleMode!=='sync'||S.media==='art')}
  if(one){
   let ok=await modal('比较封面',field('影片',one.ID)+field('文件',one.Path)+'<p>已有封面默认选中原图。点击候选预览可放大，应用到预览后还需确认才会写入。</p>'+netSelect()+(up?check('singleForce','允许手选质量较低的候选（保留备份）',false):''),'查找候选')
   if(!ok)return
   q.Online=networkAllowed();q.Force=!!$('#singleForce')?.checked
  }
- if(q.Online&&!await askNetwork('向资料来源提交所选 '+q.Keys.length+' 个目标的番号。'+((q.Translate||q.Text==='translate'&&q.Mode!=='art')?'待翻译原名将发送给 '+engineLabel()+'。':'')))return
+ if(up&&!one&&q.Mode!=='art'&&q.Text==='sync'){
+  if(q.Keys.some(k=>k in S.edits))throw Error('所选行中有手填草稿。请先保存草稿，或取消勾选这些行，避免覆盖。')
+  if(q.Online&&S.config.Network==='询问'){
+   const ask='<p data-raw>'+esc(isEN()?'Look up '+q.Keys.length+' selected IDs. Target title language · '+metadataLabel():'向资料来源查询所选 '+q.Keys.length+' 个番号。片名目标语言 · '+metadataLabel())+'</p>'+check('syncMachine','缺少译名时联网翻译日文原名和可用简介',q.Translate)+'<p class="small" data-raw>'+esc(isEN()?'If checked, the translation service receives Japanese titles and available plots. Without a reliable translation, the current title stays unchanged.':'勾选后会将日文原名和可用简介发给 '+engineLabel()+'。没有可靠译名时保留原显示标题。')+'</p>'
+   if(!await modal('允许本轮联网？',ask,'允许本轮检索'))return
+   q.Translate=$('#syncMachine').checked
+  }
+ }else if(q.Online&&!await askNetwork('向资料来源提交所选 '+q.Keys.length+' 个目标的番号。'+((q.Translate||q.Text==='translate'&&q.Mode!=='art')?'待翻译的原名和可用简介将发送给 '+engineLabel()+'。':'')))return
  if(q.NoBackup&&!await modal('本次不备份原件','<div class="notice">确认写入后将直接替换已有文件，无法通过本工具恢复原件。</div>','我了解风险，继续预览',520,true))return
  schedule(q,up?'批量升级':'补资料与封面',{one:k})
 }
@@ -1215,7 +1437,7 @@ async function commit(){
  }
  if(rows.some(x=>x.Multi)){if(!await warnFiles(rows.filter(x=>x.Multi),r))return;q.Ack=true}
  if(risk){if(!await modal('字幕仍有风险','<div class="notice">仅比较了字幕时间轴，未核实音画同步。请确认已逐一核对版本和风险。</div>','仍使用已核对的候选',540,true))return;q.Manual=true}
- let list=rows.map(x=>'<div><b>'+esc(x.ID||x.Name)+'　'+esc(x.Action)+'</b><div>'+esc(x.Path)+'</div>'+(x.Target?'<div class="wrap">→ '+esc(x.Target)+'</div>':'')+(x.Title?'<p>'+esc(x.Title)+'</p>':'')+'</div>').join('')
+ let list=rows.map(x=>'<div><b><span data-raw>'+esc(x.ID||x.Name)+'</span>　<span>'+esc(x.Action)+'</span></b><div data-raw>'+esc(x.Path)+'</div>'+(x.Target?'<div data-raw class="wrap">→ '+esc(x.Target)+'</div>':'')+(x.NFOChanges?.length||x.TitleNotice?nfoDiff(x):x.Title?'<p data-raw>'+esc(x.Title)+'</p>':'')+'</div>').join('')
  let extra=Object.keys(S.edits).filter(k=>r.Kind!=='titles'||!q.Keys.includes(k)).length
  if(!await modal(r.Confirm+' · '+rows.length+' 项','<div class="'+(danger?'notice':'hint')+'">'+(r.Kind==='folder'?'将移动以下视频，文件名不变。请核对全部源路径与目标路径。':r.Confirm.includes('不备份')?'原件将被覆盖，没有可供恢复的备份。':'请核对以下实际变更。文件发生变化时将停止或跳过相关操作。')+'</div>'+(extra?'<div class="notice">另有 '+extra+' 份手填草稿将保留在表格中。</div>':'')+'<div class="risklist">'+list+'</div>',r.Confirm,775,danger))return
  commitJob(q)
@@ -1279,7 +1501,7 @@ function progress(r){
 function schedule(q,name,opt={}){
  remember()
  if(q.Online)q.Authorized=true
- let j={id:++sequence,q:structuredClone(q),name,page:S.page,tool:S.tool,rev:navRev,epoch,state:'排队中',...opt}
+ let j={id:++sequence,q:structuredClone(q),name,page:S.page,tool:S.tool,section:S.section,rev:navRev,epoch,state:'排队中',...opt}
  jobs.unshift(j);waiting.push(j)
  if(waiting.length>1||hold||running)note('已加入队列 · '+name)
  updateJobs();startNext()
@@ -1289,7 +1511,7 @@ function review(j){
  if(!j.res)return
  j.unread=false
  if(j.res.Kind==='scan'){if(S.scan!==j.res)return note('已有更新的影片清单，请查看目录历史。');S.page='home';S.root=S.scan.Data.Root;S.result=null;render();return}
- remember();S.page=j.page;S.tool=j.tool;if(j.q.Root)S.root=j.q.Root;else if(j.q.Op==='commit'&&j.parent.q.Root)S.root=j.parent.q.Root;S.subMode=j.subMode||'';S.origin=j.page
+ remember();S.page=j.page;S.tool=j.tool;S.section=j.section;if(j.q.Root)S.root=j.q.Root;else if(j.q.Op==='commit'&&j.parent.q.Root)S.root=j.parent.q.Root;S.subMode=j.subMode||'';S.origin=j.page
  if(j.saved){S.result=j.res;S.picks=j.saved.picks;S.previewSelection=j.saved.sel;S.tablePage=j.saved.pg;S.category='';render()}else showResult(j.res)
 }
 function park(){
@@ -1389,7 +1611,7 @@ function netBar(){
 }
 async function setPrefs(mode,engine,duration,temporary){
  if(running||hold||waiting.length)throw Error('请先完成或取消队列中的任务，再更改权限与设置。')
- if(mode==='始终允许'&&mode!==S.config.Network&&!await modal('始终允许联网','以后启动也将允许联网检索。按所选功能，资料来源可能收到番号，翻译服务可能收到片名。可随时在左下角撤销。','确认允许'))return
+ if(mode==='始终允许'&&mode!==S.config.Network&&!await modal('始终允许联网','以后启动也将允许联网检索。按所选功能，资料来源可能收到番号，翻译服务可能收到片名和可用简介。可随时在左下角撤销。','确认允许'))return
  S.config=(await rpc({Op:'set',Mode:mode,Value:engine,Duration:duration,SessionOnly:temporary})).Data
  S.historyRoots=temporary?[]:(await rpc({Op:'history'})).Data||[]
  render();note(mode==='仅离线'?'仅使用本机缓存，联网任务不会再弹出授权请求。':'设置已更新')
@@ -1399,7 +1621,7 @@ async function netMenu(){
  if(await modal('联网权限','<div class="modes">'+netModes.map(([v,t],i)=>'<label><input type="radio" name="netMode" value="'+v+'" '+(v===m?'checked':'')+'><div><b>'+t+'</b><p>'+['每项任务只询问一次，同一批影片共用一次授权。','关闭程序后恢复询问。','后续启动也允许联网，可在这里撤销。','只用本机资料，不会询问。在线搜索、登录及在线翻译不可用。'][i]+'</p></div></label>').join('')+'</div>','应用权限',490))await setPrefs($('[name=netMode]:checked').value,S.config.Engine,S.config.Duration,S.config.SessionOnly)
 }
 const offlineTip=()=>networkAllowed()?'':'<div class="offline">仅离线 · 可用本机缓存和本地字幕。不会触发联网询问。'+btn('network','更改权限','','link')+'</div>'
-const tabs=[['fill','资料体检'],['missing','补充缺失'],['update','批量升级'],['cover','封面管理'],['advanced','高级选项']]
+const tabs=[['fill','资料体检'],['missing','补充缺失'],['update','批量升级'],['language','资料语言转换'],['cover','封面管理'],['advanced','高级选项']]
 function toolStrip(){
  let key=tool(),h=''
  if(S.page==='home'&&!S.historical){
@@ -1428,34 +1650,33 @@ async function historyModal(){
 function resetView(){S.extra=S.search='';S.extra='';S.scroll=S.side=S.bodyTop=S.pg=S.filter=0}
 async function complete(explicit){
  userVisible()
- let root=workRoot(),keys=explicit??(S.selection.size?requireKeys():filtered().filter(x=>x.Can).map(x=>x.Key)),set=new Set(keys),rows=S.scan.Rows.filter(x=>set.has(x.Key))
- if(!keys.length)throw Error('当前筛选没有可补齐的目标。')
- let fields=[['nfo','补缺失 NFO',x=>x.Action==='缺 NFO'],['art','补缺失封面',x=>x.Art==='缺图'],['zh','补片名（本机或日文原名翻译）',x=>(x.Action==='已有'||x.Action==='缺 NFO')&&(!x.Title||x.Title===x.Original)&&!(x.Key in S.edits)],['cc','补中文字幕',x=>x.Sub.includes('缺中文')]]
- let html='<p>'+(explicit||S.selection.size?'已选 ':'当前筛选全部可用目标，共 ')+keys.length+' 个目标。仅处理勾选的缺项，按组预览并确认。无可靠原名不创建 NFO。</p>'+fields.map(([k,t,f])=>{let n=rows.filter(f).length;return check('add'+k,t+'　'+n+' 项',n>0&&!(k==='cc'&&!networkAllowed()&&!S.source),!n)}).join('')+(networkAllowed()?'':'<input id="localCC" class="privinput" value="'+esc(S.source||'')+'" placeholder="离线补字幕时粘贴字幕来源目录">')+offlineTip()
- let ready=modal('一键补齐','<div class="hint" id="actualTargets"></div>'+html,'准备任务',560)
+ const root=workRoot(),keys=explicit??(S.selection.size?requireKeys():filtered().filter(x=>x.Can).map(x=>x.Key)),set=new Set(keys)
+ const rows=S.scan.Rows.filter(x=>set.has(x.Key)&&x.Can)
+ if(!rows.length)throw Error('当前筛选没有可补齐的目标。')
+ const fields=[['nfo','补缺失 NFO',x=>x.Action==='缺 NFO'],['art','补缺失封面',x=>x.Art==='缺图'],['cc','补中文字幕',missingTrack]]
+ const online=networkAllowed(),canTranslate=online&&!originalOnly()&&rows.some(fields[0][2])
+ const html='<p>只新增缺少的文件，不修改已有 NFO、封面或字幕。</p>'+fields.map(([k,t,f])=>{const n=rows.filter(f).length;return check('add'+k,t+'　'+n+' 项',n>0&&!(k==='cc'&&!online&&!S.source),!n)}).join('')+
+ (canTranslate?check('completeMT','新建 NFO 时翻译日文原名和可用简介',S.config.NFO.Machine):'')+
+ (online?'':'<input id="localCC" class="privinput" value="'+esc(S.source||'')+'" placeholder="离线补字幕时粘贴字幕来源目录">')+offlineTip()
+ const ready=modal('一键补齐','<div class="hint" id="actualTargets"></div>'+html,'准备任务',560)
  const summarize=()=>{
   const active=fields.filter(([k])=>$('#add'+k).checked)
   const n=rows.filter(x=>active.some(([k,t,f])=>f(x))).length
   $('#actualTargets').textContent='本次涉及 '+n+' 个目标 · 仅核验所选文件及相关目录'
   $('#box [data-a=accept]').disabled=!n
+  if($('#completeMT'))$('#completeMT').disabled=!$('#addnfo').checked
  }
- for(let [k] of fields)$('#add'+k).onchange=summarize
+ for(const [k] of fields)$('#add'+k).onchange=summarize
  summarize()
  if(!await ready)return
- let [nfo,art,zh,cc]=fields.map(([k])=>$('#add'+k).checked)
- if(!nfo&&!art&&!zh&&!cc)throw Error('没有选择可补齐的项目。')
- let online=networkAllowed(),src=$('#localCC')?.value.trim()
+ const [nfo,art,cc]=fields.map(([k])=>$('#add'+k).checked)
+ const machine=nfo&&!!$('#completeMT')?.checked,src=$('#localCC')?.value.trim()
  if(cc&&!online&&!src)throw Error('离线补字幕需要填写独立的本地字幕来源目录。')
- if(online&&!await askNetwork('本批将按所选项目检索番号'+(zh?'，并将待翻译的日文原名提交给 '+engineLabel():'')+'。各步骤仍需确认写入。'))return
- let base={Root:root,Online:online}
- let missing=rows.filter(x=>(nfo&&x.Action==='缺 NFO')||(art&&x.Art==='缺图')).map(x=>x.Key)
- if(missing.length)schedule({...base,Op:'fill',Mode:nfo&&art?'both':nfo?'nfo':'art',Keys:missing,Translate:zh&&nfo&&online},'补齐资料与封面')
- if(zh){
-  let targets=rows.filter(x=>x.Action==='已有'&&(!x.Title||x.Title===x.Original)&&!(x.Key in S.edits))
-  for(let mode of ['map','translate']){let ks=targets.filter(x=>!!x.Old===(mode==='map')).map(x=>x.Key);if(ks.length)schedule({...base,Online:online&&mode==='translate',Op:'titles',Mode:mode,Keys:ks},mode==='map'?'应用本机名':'补齐片名')}
-  if(!targets.length&&!nfo&&!art&&!cc)note('缺少可用 NFO 或已有手填草稿，请先核对片名与资料。')
- }
- let captions=rows.filter(x=>x.Sub.includes('缺中文')).map(x=>x.Key)
+ if(online&&!await askNetwork('本批将按所选项目检索番号'+(machine?'，并将待翻译的原名和可用简介提交给 '+engineLabel():'')+'。各步骤仍需确认写入。'))return
+ const base={Root:root,Online:online}
+ const missing=rows.filter(x=>(nfo&&x.Action==='缺 NFO')||(art&&x.Art==='缺图')).map(x=>x.Key)
+ if(missing.length)schedule({...base,Op:'fill',Mode:nfo&&art?'both':nfo?'nfo':'art',Keys:missing,Translate:machine},'补齐资料与封面')
+ const captions=rows.filter(missingTrack).map(x=>x.Key)
  if(cc&&captions.length)schedule({...base,Op:'sub',Mode:online?'1':'5',Source:src,Keys:captions},'补齐中文字幕',{subMode:online?'1':'5'})
 }
 function timeText(ms){return [Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')}
@@ -1545,7 +1766,7 @@ function ownership(x){
  return x.Independent?'独立文件 · 保留共享资料':x.Multi?'同目录有多个视频，需确认资料归属':x.Group?'分段影片，按原分段规则核验':'按当前目录核验'
 }
 async function reviewOne(x){
- const body='<div class="row">'+(x.Image?'<div class="poster" data-pic="'+x.Image+'">加载中</div>':'')+'<div class="fill">'+field('文件',x.Path)+field('显示标题',x.Title)+field('原名',x.Original)+field('本机片名',x.Old)+field('资料',x.Action+' · '+x.Art+' · '+x.Sub)+field('识别依据',x.Detail)+field('资料归属',ownership(x))+field('同层视频',x.Multi?x.Neighbors.join('　'):'')+field('核对结果',x.Reason||x.State)+'</div></div>'
+ const body='<div class="row">'+(x.Image?'<div class="poster" data-pic="'+x.Image+'">加载中</div>':'')+'<div class="fill">'+field('文件',x.Path)+field('显示标题',x.Title)+field('原名',x.Original)+field('简介',x.Plot)+field('本机片名',x.Old)+field('资料',x.Action+' · '+x.Art+' · '+x.Sub)+field('识别依据',x.Detail)+field('资料归属',ownership(x))+field('同层视频',x.Multi?x.Neighbors.join('　'):'')+field('核对结果',x.Reason||x.State)+'</div></div>'
  let extra='<div class="actions">'+(x.Multi?btn('toFolder','分文件夹预览','folder','',x.Path):'')+(x.Confirmed?btn('undoPin','撤销确认并重新识别','','',x.Key):'')+btn('skipOne','忽略本次','','',x.Key)+(x.Can?btn('coverOne','查找并比较封面','art','',x.Key):'')+'</div>'
  const pick=x.CanReview?'<div class="row"><b>确认番号</b><input id="pinID" class="fill" value="'+esc(x.ID)+'" placeholder="例如 ABC-123">'+(x.Candidates||[]).slice(0,4).map(id=>btn('useID',id,'','',id)).join('')+'</div>':'<p>请先处理分段、文件状态或归属问题，再扫描核对。</p>'
  let m=modal(x.ID||'影片核对',body+pick+extra,x.CanReview?'核对下一步':'',780,false,'关闭')
@@ -1664,7 +1885,7 @@ async function action(a,v,el){
  if(a==='history')return historyModal()
  if(a==='complete')return inReview()&&markedRows().length?approveIDs(markedRows()):complete()
  if(a==='tool'){remember();navRev++;S.tool=S.tool===v?'':v;S.force=S.unbacked=false;S.media='both';render();return}
- if(a==='section'){remember();navRev++;S.section=v;S.page=['update','advanced'].includes(v)?'upgrade':'fill';S.media=v==='cover'?'art':'both';if(v!=='update'&&v!=='advanced')S.force=S.unbacked=false;render();return}
+ if(a==='section'){remember();navRev++;if(v==='language'||converting()){S.pg=S.scroll=S.side=0;S.filter=0;S.extra=''}S.section=v;S.page=['update','advanced'].includes(v)?'upgrade':'fill';S.media=v==='cover'?'art':'both';if(v!=='update'&&v!=='advanced')S.force=S.unbacked=false;render();return}
  if(a==='querySub'){
   if(!await modal('按番号查找','<input id="subQuery" placeholder="输入番号或文件名"><p>确认后只保存到本机记录目录。</p>','识别并检索'))return
   return subtitles('3')
@@ -1684,7 +1905,7 @@ async function action(a,v,el){
   if($('#root'))S.root=rootInput()
   S.page=a==='nav'?v:S.page
   if(a==='nav'){
-   S.force=S.unbacked=S.translate=false
+   S.force=S.unbacked=false;S.translate=!!S.config.NFO?.Machine&&!originalOnly()
    if(v==='home')S.tool=''
    if(v==='fill'){S.section='fill';S.media='both'}
    if(v==='folder'){S.folder=S.folder||S.root;S.root=S.folder}
@@ -1706,7 +1927,7 @@ async function action(a,v,el){
  }
  if(a==='filter'){navRev++;S.scroll=0;S.filter=+v;if(S.filter===6&&S.page==='home')S.tool='';S.pg=0;S.extra='';render();return}
  if(a==='moreFilters'){
-  if(await modal('更多筛选',select('more',[['','全部'],['缺原名','已有 NFO 缺原名'],['缺片名','没有显示片名'],['分段','分段影片'],['异常','归属或文件异常'],['草稿','已编辑的片名']],S.extra),'应用筛选')){
+  if(await modal('更多筛选',select('more',[['','全部'],...(originalOnly()?[]:[['资料语言不匹配','资料语言不匹配']]),['缺原名','已有 NFO 缺原名'],['缺片名','没有显示片名'],['分段','分段影片'],['异常','归属或文件异常'],['草稿','已编辑的片名']],S.extra),'应用筛选')){
    S.extra=$('#more').value;S.pg=S.filter=0;render()
   }return
  }
@@ -1740,6 +1961,9 @@ async function action(a,v,el){
   schedule({Op:'dedup',Scope:$('#dupScope').value,Roots:S.roots,Mode:$('#time').value,Suffix:$('#suffix').value},'影片查重');return}
  if(a==='folder'){userVisible();S.root=currentRoot();schedule({Op:'folder',Root:S.root},'分文件夹');return}
  if(a==='sub'||a==='singleSub')return subtitles(a==='singleSub'?'4':v)
+ if(a==='nfoTerms')return glossary()
+ if(a==='localizeNFO')return localizeNFO(v)
+ if(a==='saveLanguages')return saveLanguages()
  if(a==='saveSettings'){
   return setPrefs($('#networkMode').value,$('#engine').value,$('#duration').checked,$('#sessionOnly').checked)
  }
@@ -1778,6 +2002,17 @@ document.addEventListener('paste',e=>{
 })
 document.addEventListener('change',e=>{
  let i=e.target,k=i.dataset.k,c=i.dataset.c,on=i.checked
+ if(i.id==='convertTarget'||i.id==='convertScope'){
+  if(i.id==='convertTarget')convertState.target=i.value;else convertState.scope=i.value
+  S.pg=S.scroll=0;render();return
+ }
+ if(i.id==='convertMT'){convertState.mt=on;return}
+ if(i.id.startsWith('cf_')){
+  const key=i.id.slice(3)
+  if(on)convertState.fields.add(key);else convertState.fields.delete(key)
+  $('#convertMT').disabled=!networkAllowed()||!convertState.fields.has('title')&&!convertState.fields.has('plot')
+  return
+ }
  if(c==='row'||c==='all'){
   if(inReview()){for(let r of filtered())if(r.CanReview&&(c==='all'||k===r.Key))on?marks.add(r.Key):marks.delete(r.Key);updateSelection();return}
   for(let r of filtered())if(r.Can&&(c==='all'||k===r.Key))on?S.selection.add(r.Key):S.selection.delete(r.Key)
@@ -1793,7 +2028,7 @@ document.addEventListener('change',e=>{
  else if(!i.closest('dialog')&&['scope','net','titleMode','translate','force','unbacked'].includes(i.id)){
   if(i.id==='scope'){S.media=i.value;S.force=false;S.unbacked=false}
   else if(i.id==='net'){S.online=i.value==='on';if(!S.online)S.translate=false}
-  else if(i.id==='titleMode')S.titleMode=i.value
+  else if(i.id==='titleMode'){S.titleMode=i.value;S.unbacked=false}
   else S[i.id]=i.checked
   render()
  }
@@ -1804,7 +2039,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.id==='testName')action('resolve').catch(failed)
 })
 async function start(){
- render();let r=await rpc({Op:'settings'});S.config=r.Data;applyLook(S.config.Look);S.historyRoots=S.config.SessionOnly?[]:(await rpc({Op:'history'})).Data||[];render()
+ uiObserver.observe(document.body,{childList:true,characterData:true,subtree:true});let r=await rpc({Op:'settings'});S.config=r.Data;applyLanguage();applyLook(S.config.Look);S.historyRoots=S.config.SessionOnly?[]:(await rpc({Op:'history'})).Data||[];render()
  status('就绪 · 尚未读取媒体目录')
 }
 start().catch(failed)

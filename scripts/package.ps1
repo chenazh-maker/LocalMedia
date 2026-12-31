@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath "$PSScriptRoot\..").Path
 $Output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
 if (Test-Path -LiteralPath $Output) { throw 'Choose a new release folder.' }
-$label = 'LocalMedia-0.1.5'
+$label = 'LocalMedia-0.1.6'
 # Source archives include the artwork. Reject embedded provenance/text
 # records before producing matching release artifacts.
 $pngs = @(Get-Item -LiteralPath "$root\ui\brand.png") + @(Get-ChildItem -LiteralPath "$root\docs\images" -Filter '*.png' -File)

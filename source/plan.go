@@ -21,6 +21,7 @@ type Actor struct {
 	Name string `xml:"name"`
 }
 type Movie struct {
+	Plot      string   `xml:"plot,omitempty"`
 	XMLName   xml.Name `xml:"movie"`
 	Title     string   `xml:"title"`
 	Original  string   `xml:"originaltitle,omitempty"`
@@ -28,7 +29,9 @@ type Movie struct {
 	Premiered string   `xml:"premiered,omitempty"`
 	Studio    string   `xml:"studio,omitempty"`
 	ID        UID      `xml:"uniqueid"`
-	Tag       string   `xml:"tag"`
+	Tags      []string `xml:"tag"`
+	Genres    []string `xml:"genre,omitempty"`
+	Directors []string `xml:"director,omitempty"`
 	Actors    []Actor  `xml:"actor"`
 }
 
@@ -45,7 +48,8 @@ func nfoBytes(m Metadata, zh string) ([]byte, error) {
 	if title == "" {
 		title = m.Original
 	}
-	v := Movie{Title: strings.TrimSpace(m.ID + " " + title), Original: m.Original, Studio: m.Studio, ID: UID{"catalog", "true", m.ID}, Tag: m.ID}
+	m = localizedInfo(m)
+	v := Movie{Plot: m.Plot, Title: strings.TrimSpace(m.ID + " " + title), Original: m.Original, Studio: m.Studio, ID: UID{"catalog", "true", m.ID}, Tags: appendUnique([]string{m.ID}, m.Tags...), Genres: m.Genres, Directors: m.Directors}
 	if d := releaseDate(m.Date); len(d) >= 4 {
 		v.Year = d[:4]
 		if len(d) == 10 {

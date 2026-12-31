@@ -4,11 +4,15 @@
   <p><strong>简体中文</strong> · <a href="README.en.md" lang="en">English</a></p>
   <p><strong>轻量化、本地优先的专业影片管理工具</strong></p>
   <p>让每一部影片都有序可寻。</p>
-  <p><kbd>Windows x64</kbd>　<kbd>v0.1.5</kbd>　<kbd>绿色便携</kbd>　<kbd>免费使用</kbd>　<kbd>MIT 开源</kbd></p>
+  <p><kbd>Windows x64</kbd>　<kbd>v0.1.6</kbd>　<kbd>绿色便携</kbd>　<kbd>免费使用</kbd>　<kbd>MIT 开源</kbd></p>
   <p><strong><a href="#download">下载使用</a></strong> · <a href="#demo">操作演示</a> · <a href="#themes">皮肤</a> · <a href="#scope">适用范围</a> · <a href="#roadmap">路线图</a></p>
 </div>
 
 ![薄荷空气主题下的影片工作台，五部样本影片按资料、封面和字幕状态排列](docs/images/workbench.png)
+
+*截图和演示使用早期中文界面，个别按钮位置有所调整。*
+
+**0.1.6 新增中英文界面。** 在「设置中心 → 语言与地区」分别选择界面、资料和字幕语言。切换设置不会改写已有文件。[下载 Windows 版](#download) · [查看更新](CHANGELOG.md)
 
 ## LocalMedia 是什么？
 
@@ -48,10 +52,11 @@ LocalMedia 把分散在硬盘里的影片整理成一张可以筛选、核对和
 | 入口 | 可以做什么 |
 | --- | --- |
 | 影片工作台 | 扫描目录，按本次新增、缺资料、缺封面、缺字幕或待核对筛选。 |
-| 一键补齐 | 勾选需要补的项目，按组预览并确认。缺少可靠原名时不新建简版 NFO。 |
+| 一键补齐 | 只补缺失的文件，按组预览并确认。缺少可靠原名时不新建简版 NFO。 |
 | 资料与封面 | 分开处理补缺与批量升级，比较已有图片和候选图，手动保留或替换。 |
+| 资料语言转换 | 在「资料与封面」中选择中文或英文，对已有 NFO 按字段预览、备份并转换。只改片名时只选「显示标题」。[查看术语对照表](source/locales/nfo-terms.json) |
 | 片名自定义 | 直接编辑表格或从 Excel 粘贴多行。仅改显示标题时保留已有 NFO 的其他字段。 |
-| 中文字幕 | 检查本地外挂字幕、匹配其他目录、搜索候选、并排试读和备份替换。 |
+| 中文或英文字幕 | 检查本地外挂字幕、匹配其他目录、搜索候选、并排试读和备份替换。 |
 | 文件管理 | 递归检查单个总目录或跨盘查重。分文件夹可全选可整理项，核对来源和目标后才移动。 |
 | 目录历史与本地索引 | 复用未变化的扫描记录，区分本次新增，查看不同硬盘的历史清单。 |
 | 任务中心与处理记录 | 收起进度窗口、排队处理、回到待确认的预览，查看报告和备份。工作台支持导出 Excel。 |
@@ -93,7 +98,7 @@ LocalMedia 把分散在硬盘里的影片整理成一张可以筛选、核对和
 
 **Windows x64**　需要 .NET Framework 4.8 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。运行便携版无需安装 Go、Node.js 或 Office。
 
-1. 从 [v0.1.5 发行页](https://github.com/chenazh-maker/LocalMedia/releases/tag/v0.1.5) 下载 [LocalMedia-0.1.5-Windows-x64.zip](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.5/LocalMedia-0.1.5-Windows-x64.zip) 和 [SHA256SUMS.txt](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.5/SHA256SUMS.txt) 以便核对。也可以按[构建指南](docs/BUILD.md)从源码编译。
+1. 从 [v0.1.6 发行页](https://github.com/chenazh-maker/LocalMedia/releases/tag/v0.1.6) 下载 [LocalMedia-0.1.6-Windows-x64.zip](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/LocalMedia-0.1.6-Windows-x64.zip) 和 [SHA256SUMS.txt](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/SHA256SUMS.txt) 以便核对。也可以按[构建指南](docs/BUILD.md)从源码编译。
 2. 完整解压到本机独立、可写的新目录，避开媒体库和同步目录。双击 **`LocalMedia.exe`**，保留旁边的程序、DLL 和子目录。
 3. 首次试用建议在左下角选择「仅离线」，点击「浏览」选择一份测试目录副本，点击「扫描目录」。[查看启动界面](docs/images/home.png)
 4. 先看「待核对」，确认番号和文件归属，再按缺项筛选。需要写入时，请逐项核对目标并确认。
@@ -104,7 +109,7 @@ LocalMedia 把分散在硬盘里的影片整理成一张可以筛选、核对和
 程序尚未进行代码签名。请核对下载来源，在压缩包所在目录打开 PowerShell，运行下面的命令。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\LocalMedia-0.1.5-Windows-x64.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\LocalMedia-0.1.6-Windows-x64.zip'
 ```
 
 将结果与同一发行版中 `SHA256SUMS.txt` 对应文件的摘要逐位比较。若不一致，请勿运行。
@@ -115,11 +120,11 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\LocalMedia-0.1.5-Windows-x64.zip'
 
 <a name="scope" id="scope"></a>
 
-## 0.1.5 当前版本适用范围
+## 0.1.6 当前版本适用范围
 
 本版面向日本影片，基于番号识别和整理本地媒体资料。**目前已在日本 AV 影片管理场景中测试通过。** 程序主要依据文件名和目录名提取番号。多番号、疑似分段或同一目录混放多部影片时，请先人工核对。
 
-当前提供简体中文界面。仓库与便携包不附带影片、第三方封面库或字幕库。部分可选联网来源可能涉及成人内容，使用前请遵守所在地的年龄限制和服务条款。
+界面支持简体中文和英文。部分报告和来源内容保留原文。仓库与便携包不附带影片、第三方封面库或字幕库。部分可选联网来源可能涉及成人内容，使用前请遵守所在地的年龄限制和服务条款。
 
 <a name="roadmap" id="roadmap"></a>
 
@@ -127,9 +132,9 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\LocalMedia-0.1.5-Windows-x64.zip'
 
 | 进度 | 方向 |
 | --- | --- |
-| 已提供 | Windows 桌面版、资料与封面、字幕、跨盘查重、本地索引、后台任务和五套皮肤 |
+| 已提供 | Windows 桌面版、中英文界面、资料与封面、字幕、跨盘查重、本地索引、后台任务和五套皮肤 |
 | 已规划 | 常规电影与电视剧的识别及资料匹配 |
-| 已规划 | 多语言界面和使用说明 |
+| 已规划 | 更多界面语言和使用说明 |
 | 已规划 | 文件批量重命名，保留预览和人工确认 |
 | 探索中 | Docker 部署与浏览器管理 |
 
@@ -137,7 +142,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\LocalMedia-0.1.5-Windows-x64.zip'
 
 ## 隐私与数据安全
 
-- **联网由你决定。** 默认联网前询问，可切换到本次运行允许、始终允许或仅离线。查询可能发送番号、片名或资源标识。访问 NAS 等共享目录本身仍会产生网络流量。[查看联网域名与发送内容](PRIVACY.md)
+- **联网由你决定。** 默认联网前询问，可切换到本次运行允许、始终允许或仅离线。检索可能发送番号或资源标识。启用联网翻译时，服务商可收到日文原名和可用简介。访问 NAS 等共享目录本身仍会产生网络流量。[查看联网域名与发送内容](PRIVACY.md)
 - **索引留在本机。** 程序旁的「本机资料」可能包含明文路径、报告、缓存、登录状态与备份。隐私遮罩只影响屏幕显示，分享截图或导出表格前仍需检查内容。
 - **文件操作先核对。** 查重按识别结果列出疑似重复项，不比较视频内容，也不删除视频。分文件夹只处理所选目录的当前层，确认后才移动并保留原文件名。
 - **重要资料先备份。** 任务停止后，已经完成的改动不会自动回滚。大批量操作前请先用副本验证，并核对处理记录。

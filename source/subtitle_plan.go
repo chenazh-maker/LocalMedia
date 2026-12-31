@@ -103,7 +103,7 @@ func (r *subRow) rank(a []subResult) {
 			r.Reason = "详见来源记录"
 		} else {
 			r.State = "未找到字幕"
-			r.Reason = "没有匹配的中文字幕"
+			r.Reason = subtitleLabel("没有匹配的中文字幕")
 		}
 		return
 	}

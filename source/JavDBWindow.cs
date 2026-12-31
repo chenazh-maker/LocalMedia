@@ -11,6 +11,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 sealed class JavDBWindow : Form {
+    static readonly bool English=Environment.GetEnvironmentVariable("LM_UI")=="en";
     readonly WebView2 view = new WebView2();
     readonly Button done = new Button();
     readonly Label site = new Label();
@@ -39,14 +40,14 @@ sealed class JavDBWindow : Form {
         return "redirect";
     }
     JavDBWindow() {
-        Text="本地影音 LocalMedia | JavDB 本机登录";
+        Text=English?"LocalMedia | JavDB sign-in":"本地影音 LocalMedia | JavDB 本机登录";
         StartPosition=FormStartPosition.CenterScreen;
         Size=new Size(1080,780); MinimumSize=new Size(740,480);
         Font=new Font("Microsoft YaHei UI",10);
         ShowInTaskbar=false;Opacity=0;
         var top=new Panel {Dock=DockStyle.Top,Height=64,Padding=new Padding(10)};
         site.Dock=DockStyle.Fill;site.TextAlign=ContentAlignment.MiddleLeft;
-        done.Text="已完成，启用此窗口的登录状态";done.Dock=DockStyle.Right;done.Width=248;
+        done.Text=English?"Done · Use this session":"已完成，启用此窗口的登录状态";done.Dock=DockStyle.Right;done.Width=248;
         top.Controls.Add(site);top.Controls.Add(done);
         view.Dock=DockStyle.Fill;Controls.Add(view);Controls.Add(top);
         done.Click+=delegate {if(interactive&&Trusted(Url(core.Source)))CompleteLogin("enabled");};
@@ -84,7 +85,7 @@ sealed class JavDBWindow : Form {
             var u=Url(e.Uri);
             if(interactive) {
                 if(!Trusted(u)){e.Cancel=true;return;}
-                site.Text="请在站内登录，完成后点右侧按钮。\n"+u.GetLeftPart(UriPartial.Authority);
+                site.Text=(English?"Sign in, then click Done.\n":"请在站内登录，完成后点右侧按钮。\n")+u.GetLeftPart(UriPartial.Authority);
                 done.Enabled=false;return;
             }
             if(pending==null){e.Cancel=true;return;}
@@ -109,7 +110,7 @@ sealed class JavDBWindow : Form {
             if(cmd=="login") {
                 interactive=true;
                 var login=userAction=new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
-                site.Text="正在打开 https://javdb.com";done.Enabled=false;
+                site.Text=English?"Opening https://javdb.com":"正在打开 https://javdb.com";done.Enabled=false;
                 cfg.IsScriptEnabled=true;cfg.AreDefaultScriptDialogsEnabled=true;
                 ShowInTaskbar=true;Opacity=1;Show();Activate();
                 core.Navigate("https://javdb.com/");

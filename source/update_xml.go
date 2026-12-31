@@ -4,14 +4,8 @@ import (
 	"bytes"
 	"encoding/xml"
 	"fmt"
-	"io"
 	"strings"
 )
-
-type fieldSpan struct {
-	key        string
-	start, end int
-}
 
 // Preserve unrelated fields byte for byte, including local Jellyfin metadata.
 func updateXML(raw []byte, m Metadata, retitle bool, zh string) ([]byte, string, error) {
@@ -20,55 +14,23 @@ func updateXML(raw []byte, m Metadata, retitle bool, zh string) ([]byte, string,
 	if xml.Unmarshal(raw, &old) != nil || m.Original == "" {
 		return nil, "", bad
 	}
-	b := bytes.TrimPrefix(raw, []byte{0xef, 0xbb, 0xbf})
-	offset := len(raw) - len(b)
-	d := xml.NewDecoder(bytes.NewReader(b))
-	depth, root, closeAt := 0, 0, -1
-	var fields []fieldSpan
-	counts := map[string]int{}
-	var cur fieldSpan
-	for {
-		before := int(d.InputOffset()) + offset
-		tok, e := d.Token()
-		if e == io.EOF {
-			break
-		}
-		if e != nil {
-			return nil, "", bad
-		}
-		switch t := tok.(type) {
-		case xml.StartElement:
-			if depth == 0 {
-				root++
-				if root != 1 || t.Name.Local != "movie" || t.Name.Space != "" || bytes.HasSuffix(raw[before:int(d.InputOffset())+offset], []byte("/>")) {
-					return nil, "", bad
-				}
-			}
-			if depth == 1 {
-				cur = fieldSpan{t.Name.Local, before, 0}
-				if t.Name.Space != "" {
-					cur.key = ""
-				}
-				counts[cur.key]++
-			}
-			depth++
-		case xml.EndElement:
-			depth--
-			if depth == 1 {
-				cur.end = int(d.InputOffset()) + offset
-				fields = append(fields, cur)
-			}
-			if depth == 0 {
-				closeAt = before
-			}
-		case xml.Directive:
-			return nil, "", bad
-		}
-	}
-	if depth != 0 || root != 1 || closeAt < 0 {
+	fields, closeAt, e := nfoSpans(raw)
+	if e != nil {
 		return nil, "", bad
 	}
-	values := map[string]string{"originaltitle": m.Original, "studio": m.Studio}
+	counts := map[string]int{}
+	for _, f := range fields {
+		counts[f.key]++
+	}
+	localized := localizedInfo(m)
+	values := map[string]string{"originaltitle": m.Original, "studio": localized.Studio}
+	if old.Original != "" {
+		delete(values, "originaltitle")
+	}
+	// Keep every existing plot, including descriptions edited by the user.
+	if counts["plot"] == 0 && m.Plot != "" {
+		values["plot"] = m.Plot
+	}
 	if retitle || strings.TrimSpace(old.Title) == "" {
 		name := zh
 		if name == "" {
@@ -87,11 +49,11 @@ func updateXML(raw []byte, m Metadata, retitle bool, zh string) ([]byte, string,
 		}
 	}
 	existing := map[string]string{"title": old.Title, "originaltitle": old.Original, "studio": old.Studio, "year": old.Year, "premiered": old.Premiered}
-	replace := map[string][]byte{}
+	replace := map[string]string{}
 	var appendFields bytes.Buffer
 	var changes []string
-	labels := map[string]string{"title": "显示片名", "originaltitle": "日文原名", "year": "年份", "premiered": "发行日期", "studio": "厂牌"}
-	for _, key := range []string{"title", "originaltitle", "studio", "year", "premiered"} {
+	labels := map[string]string{"plot": "简介", "title": "显示片名", "originaltitle": "日文原名", "year": "年份", "premiered": "发行日期", "studio": "厂牌"}
+	for _, key := range []string{"title", "originaltitle", "studio", "year", "premiered", "plot"} {
 		val := strings.TrimSpace(values[key])
 		if val == "" || val == strings.TrimSpace(existing[key]) {
 			continue
@@ -102,25 +64,20 @@ func updateXML(raw []byte, m Metadata, retitle bool, zh string) ([]byte, string,
 			}
 			return nil, "", bad
 		}
-		var escaped bytes.Buffer
-		if e := xml.EscapeText(&escaped, []byte(val)); e != nil {
-			return nil, "", e
-		}
-		tag := []byte("<" + key + ">" + escaped.String() + "</" + key + ">")
 		if counts[key] == 1 {
-			replace[key] = tag
+			replace[key] = val
 		} else {
-			appendFields.WriteString("\r\n  ")
-			appendFields.Write(tag)
+			appendFields.WriteString("\r\n  <" + key + ">" + escapeNFO(val) + "</" + key + ">")
 		}
 		changes = append(changes, labels[key])
 	}
 	names := map[string]bool{}
 	for _, a := range old.Actors {
 		names[strings.ToLower(strings.TrimSpace(a.Name))] = true
+		names[strings.ToLower(strings.TrimSpace(m.person(a.Name)))] = true
 	}
 	added := 0
-	for _, name := range m.Actors {
+	for _, name := range localized.Actors {
 		key := strings.ToLower(strings.TrimSpace(name))
 		if key == "" || names[key] {
 			continue
@@ -136,6 +93,21 @@ func updateXML(raw []byte, m Metadata, retitle bool, zh string) ([]byte, string,
 	if added > 0 {
 		changes = append(changes, fmt.Sprintf("补入演员 %d 名", added))
 	}
+	for _, field := range []struct {
+		k    string
+		list []string
+	}{{"director", localized.Directors}, {"genre", localized.Genres}, {"tag", localized.Tags}} {
+		if counts[field.k] > 0 && !(field.k == "tag" && len(old.Tags) == 1 && strings.EqualFold(old.Tags[0], m.ID)) {
+			continue
+		}
+		for _, v := range field.list {
+			if field.k == "tag" && strings.EqualFold(v, m.ID) {
+				continue
+			}
+			appendFields.WriteString("\r\n  <" + field.k + ">" + escapeNFO(v) + "</" + field.k + ">")
+			changes = append(changes, field.k)
+		}
+	}
 	if len(changes) == 0 {
 		return nil, "无字段变化", nil
 	}
@@ -143,9 +115,10 @@ func updateXML(raw []byte, m Metadata, retitle bool, zh string) ([]byte, string,
 	pos := 0
 	for _, f := range fields {
 		if v, ok := replace[f.key]; ok {
-			result.Write(raw[pos:f.start])
-			result.Write(v)
-			pos = f.end
+			if f.complex || f.inner > f.stop || f.inner < pos {
+				return nil, "", bad
+			}
+			pos = f.writeValue(&result, raw, pos, v)
 		}
 	}
 	result.Write(raw[pos:closeAt])
@@ -155,7 +128,7 @@ func updateXML(raw []byte, m Metadata, retitle bool, zh string) ([]byte, string,
 	}
 	result.Write(raw[closeAt:])
 	var check Movie
-	if result.Len() > nfoLimit || xml.Unmarshal(result.Bytes(), &check) != nil || check.Title == "" || (!retitle && strings.TrimSpace(old.Title) != "" && check.Title != old.Title) || len(check.Actors) != len(old.Actors)+added {
+	if result.Len() > nfoLimit || xml.Unmarshal(result.Bytes(), &check) != nil || check.Title == "" || values["title"] != "" && check.Title != values["title"] || check.ID != old.ID || old.Original != "" && check.Original != old.Original || (!retitle && strings.TrimSpace(old.Title) != "" && check.Title != old.Title) || len(check.Actors) != len(old.Actors)+added {
 		return nil, "", bad
 	}
 	return result.Bytes(), strings.Join(changes, "、"), nil

@@ -97,12 +97,16 @@ func subPages(base string, b []byte, match func(string) bool, detail bool) []sub
 		if seen[u.String()] || !match(name) {
 			continue
 		}
-		if detail && !subCN.MatchString(name) || !detail && !strings.HasSuffix(strings.ToLower(name), ".html") {
+		target := subCN
+		if subLanguage() == "en" {
+			target = englishSRT
+		}
+		if detail && !target.MatchString(name) || !detail && !strings.HasSuffix(strings.ToLower(name), ".html") {
 			continue
 		}
 		seen[u.String()] = true
 		rank := 0
-		if (detail && subSimpleLink.MatchString(name)) || (!detail && subHans.MatchString(name)) {
+		if subLanguage() == "en" && englishTag.MatchString(name) || subLanguage() == "zh" && ((detail && subSimpleLink.MatchString(name)) || (!detail && subHans.MatchString(name))) {
 			rank = 1
 		}
 		list = append(list, subLink{raw: u.String(), name: name, score: rank})
@@ -148,7 +152,15 @@ func (p *subProvider) searchMany(id string, targets ...*subRow) ([]*subOption, e
 			}
 			score := 0
 			lang := strings.Join(v.Languages, " ")
-			if subHans.MatchString(lang + " " + v.Name) {
+			if subLanguage() == "en" {
+				if englishTag.MatchString(lang + " " + v.Name) {
+					score = 6
+				} else if subLabel.MatchString(lang+" "+v.Name) || foreignTag.MatchString(lang) {
+					continue
+				}
+			} else if englishTag.MatchString(lang+" "+v.Name) && !subLabel.MatchString(lang+" "+v.Name) {
+				continue
+			} else if subHans.MatchString(lang + " " + v.Name) {
 				score = 4
 			} else if strings.Contains(lang, "繁体") {
 				score = 2
@@ -195,7 +207,7 @@ func (p *subProvider) searchMany(id string, targets ...*subRow) ([]*subOption, e
 			if seen[a.raw] || nextSubPage([]subLink{a}, targets, out, false) < 0 {
 				continue
 			}
-			key := strings.ToLower(subCN.ReplaceAllString(a.name, ""))
+			key := strings.ToLower(englishSRT.ReplaceAllString(subCN.ReplaceAllString(a.name, ""), ""))
 			if cat && versions[key] {
 				continue
 			}
@@ -298,7 +310,7 @@ func subSearch(providers []*subProvider, id string, pr liveProgress, targets ...
 			if e != nil {
 				got = append(got, subResult{nil, p.name + " " + e.Error(), true})
 			} else if len(got) == 0 {
-				got = append(got, subResult{nil, p.name + " 未找到对应影片或分段的中文字幕", false})
+				got = append(got, subResult{nil, p.name + subtitleLabel(" 未找到对应影片或分段的中文字幕"), false})
 			}
 			done <- item{i, got}
 		}()

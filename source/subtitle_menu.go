@@ -280,7 +280,7 @@ func runSubtitles(in *bufio.Reader, state *session.State) error {
 		return e
 	}
 	if mode == "3" {
-		rows[0].Target = filepath.Join(dir, rows[0].ID+".zh-CN.srt")
+		rows[0].Target = filepath.Join(dir, rows[0].ID+subExtension())
 	}
 	providers := []*subProvider{{name: "迅雷"}, {name: "SubtitleCat"}}
 	saved := map[string][]subResult{}

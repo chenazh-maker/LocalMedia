@@ -1,9 +1,39 @@
-本地影音 LocalMedia 0.1.5　｜　Windows x64 便携版
+本地影音 LocalMedia 0.1.6　｜　Windows x64 便携版
 轻量化、本地优先的专业影片管理工具
 
-0.1.5 当前版本适用范围
+0.1.6 当前版本适用范围
 本版面向日本影片，基于番号识别和整理本地媒体资料。已在日本 AV 影片场景中测试通过。识别结果仍需核对，尤其是多番号、分段或多片混放的目录。
-常规电影、电视剧的资料匹配和多语言界面已列入后续规划。当前界面为简体中文。
+常规电影和电视剧匹配仍在规划中。
+
+语言设置
+打开「设置中心 → 语言与地区」，选择后点「保存语言」。界面默认跟随 Windows，中文环境显示简体中文，其他环境显示英文。资料与字幕分别默认跟随界面，也可单独指定中文或英文。资料另有「保留原文」，不调用机器翻译。
+语言切换不会改写已有文件。正在处理任务或等待确认时，请先结束或取消。切换资料语言前请保存或撤销片名草稿。本机片名表和翻译缓存按目标语言区分。
+字幕检查、筛选和补齐均使用当前目标语言。新字幕使用 .zh-CN.srt 或 .en.srt。中英字幕可以共存。语言判断可能有误，尤其是短句、双语或非标准标注，写入前请试读核对。不会整份机翻字幕。
+资料源提供可靠译名、简介时优先使用。缺少目标语言时可在任务中选用联网翻译。来源未提供简介时可能留空。补缺时保留已有简介。语言切换本身不请求联网。
+
+批量升级片名
+选择「资料和封面」或「仅 NFO」时，默认片名跟随资料语言。已有目标语言的标题保留。需要保留其他自定义标题时请选择「保留显示标题」。没有可靠译名时，勾选「缺少译名时联网翻译日文原名和可用简介」可从日文原名直接翻译。预览对照后再确认，片名同步时强制备份。
+Bulk upgrade now matches display titles to your metadata language. Select Keep display title to protect other custom titles. Online translation is optional. Verify the proposed title before saving. Backups are required when syncing titles.
+
+NFO 双语资料
+1. 在「设置中心 → 语言与地区」选择资料语言，展开「NFO 资料语言高级设置」检查选项，再点「保存语言」。可查看内置多语言对照表。49 组词条按完整词匹配，未匹配项保留原文。
+2. 只想把日文片名译成英文时，将资料语言设为英文，进入「片名自定义 → 翻译 / 重译」。选择 Google 网页版、MyMemory 或 Google 失败后再尝试 MyMemory。原名字段不变。默认保护自定义标题。翻译失败保留旧标题。
+3. 新建 NFO 可采用来源提供的译名、简介、演职员、厂商、分类和标签。没有可靠原名不创建。人名和厂商只采用来源对应的名称，不机翻。英文姓名缺失时保留原文。
+4. 进入「资料与封面 → 资料语言转换」，选择中文或英文。目标语言只用于转换任务，不改全局设置。可按标题和简介筛选疑似语言不匹配项，短标题、纯汉字日文和混合语言可能误判。勾选已有 NFO 的影片和需要转换的字段，点击「预览转换」。只改片名时只选「显示标题」。确认后先备份，再写入预览中的变更。保留原名、日期、编号和封面。原名冲突或结构不明时跳过。
+5. 「一键补齐」只补缺少的 NFO、封面和目标语言字幕文件。已有 NFO 如需补空缺字段，使用「资料与封面 → 补充缺失 → 只补缺失字段」，核对差异后备份并写入。联网翻译默认关闭。离线时使用本机资料和译文缓存。
+6. 解压到新目录后，程序不会自动迁移旧版本的缓存和设置。请保留旧目录中的备份。
+
+English quick start · 0.1.6
+Extract the entire folder to a writable, fixed local drive outside sync folders. Launch LocalMedia.exe on Windows x64 with .NET Framework 4.8 and Edge WebView2 Runtime. The app is unsigned.
+Go to Settings → Language & region and choose Apply languages. To switch from Chinese, open 设置中心, change 软件界面语言 to English and select 保存语言. Metadata and subtitle languages can each follow the interface or use a separate preference. Keep originals disables machine translation.
+Try a copy of a media folder first. This version matches Japanese movies by catalog ID. Scanning leaves your media unchanged. Review candidates and destinations before committing. A confirmed operation can write files or move selected videos.
+To translate only a Japanese display title, set Metadata to English and use Custom titles → Translate. The original Japanese title is retained. Google Translate, MyMemory and fallback use the selected metadata language. A failed translation leaves an existing title untouched.
+For existing NFO files, open Metadata & covers → Convert metadata. Choose Chinese or English for this task, select movies and fields, then preview changes. The language filter estimates language from titles and descriptions. Check the results. For titles alone, select only Display title. Saving requires a backup and preserves original titles, dates, IDs and covers.
+Fill missing adds missing files only. To complete an existing NFO without replacing filled fields, use Metadata & covers → Fill gaps → Fill missing fields only. Bulk upgrade still follows your metadata language.
+Open Advanced language settings to view the 49-entry glossary. Personal names and studios require a matching source, never machine translation. Unmatched tags stay unchanged.
+
+New subtitles use .en.srt or .zh-CN.srt. Check uncertain matches manually. Timing estimates do not verify audio sync. Existing plots and covers are kept when filling gaps.
+Online tasks ask first by default. Translation services may receive titles and available synopses. Video duration reading is off by default. Keep local history, reports and backups private.
 
 启动
 完整解压到本机固定磁盘的独立可写目录，避开同步盘、目录链接和媒体目录。
@@ -11,7 +41,7 @@
 运行需要 .NET Framework 4.8 与 Microsoft Edge WebView2 Runtime x64。无需安装 Go、Node 或 Office。
 程序未进行代码签名。同一 Windows 会话一次只开一个窗口。
 
-0.1.5 使用提示
+0.1.6 使用提示
 • 在「文件管理 → 影片查重」点「浏览添加」，选好后可「继续添加」。也可以直接添加工作台目录，或在路径栏输入路径按回车。可移除列表中的目录，这不会移除磁盘文件。
 • 在「一键补齐」中勾选缺项，顶部显示本次涉及的目标数。每项任务只处理对应缺项。混放目录需查看同层文件名，分段、依赖目录识别的条目需要核验关联目录。全库变动请主动扫描。
 • 进度窗口收起后，点任务中心顶部「展开进度」即可恢复当前任务。任务已结束时可查看结果，等待确认时可核对计划。
@@ -21,7 +51,7 @@
 • 人工确认只保存到「本机资料/确认番号.json」，独立于扫描索引。当前目录的有效记录可通过「确认历史」查看，点详情可撤销。移动文件或更改属性可能使记录失效。撤销确认不回滚已写入的文件。
 • 同目录多片建议先分文件夹。确认各片互相独立后，才可按各自视频文件名生成 .nfo 和 -poster.jpg，共享 movie.nfo、poster.jpg 保留。字幕仍按原文件名匹配。写入前须核对文件数及兼容性提醒。确认番号不会绕过同名冲突、分段、NFO 归属和写前检查。
 • 「确认并一键补齐」仅对该批已通过核验的目标准备任务，仍需预览并确认。
-• 影片工作台集中提供一键补齐、补资料与封面、批量升级、片名自定义、中文字幕。侧栏「资料与封面」可进入资料体检、补充缺失、批量升级、封面管理和高级选项。
+• 影片工作台集中提供一键补齐、补资料与封面、批量升级、片名自定义、中英文字幕。侧栏「资料与封面」可进入资料体检、补充缺失、批量升级、资料语言转换、封面管理和高级选项。
 • 未勾选时，一键补齐的范围为本次筛选内可处理的全部目标。可分别勾选项目，按组预览、确认。缺少原名或翻译来源时跳过对应项目。仅离线时，填写本地字幕目录可加入字幕匹配。
 • 任务默认先显示进度窗口。点「转入后台」或窗口右上角的减号收起，右上角任务中心可查看进度、取消排队、停止运行或打开待确认预览。可在运行时切换栏目、最小化到任务栏。运行中的任务按顺序执行，等待写入确认时暂停后续任务。退出后排队任务不会重放。
 • 返回可继续处理同一张表。通常只刷新涉及的资料行。移动视频、目录变化或核验失败时请重扫。离开预览可从任务中心找回，点击取消会丢弃该预览。
@@ -37,9 +67,9 @@
 • 补资料与封面　选择资料和封面、仅 NFO 或仅封面。仅新增缺项。缺可靠原名时不新建 NFO。已有封面默认保留。
 • 批量升级　单独预览已有资料或已有封面的变更。默认备份并限制降级。可点击行内「选图」并排查看原图与候选，点击图片放大。关闭备份会失去恢复原件的机会。
 • 片名自定义　直接编辑或从 Excel 粘贴多行。保存本机只更新本机片名表。预览仅改显示标题会先备份已有 NFO，定位并更新 title，保留其他字段。没有 NFO 可先保存本机。
-• 中文字幕　支持离线检查、从其他目录匹配 SRT、ASS、SSA 和 ZIP、批量补缺、单号查询、单片备份替换和失败重试。单片操作先做离线检查。可并排试读译文，按时间对照。未核实音画同步。
+• 中英文字幕　支持离线检查、从其他目录匹配 SRT、ASS、SSA 和 ZIP、批量补缺、单号查询、单片备份替换和失败重试。单片操作先做离线检查。可并排试读译文，按时间对照。未核实音画同步。
 • 处理记录　预览、报告与备份放在程序旁「本机资料」内。用工作台导出 Excel。查重还生成 CSV 和 HTML。记录和导出含明文路径、片名，隐私遮罩只影响界面。
-• 设置中心　可管理联网权限和本地索引，选择翻译来源、核对登录和缓存、试验文件名识别。只有选择相应联网功能才向来源提交编号或片名。翻译回退可能把原名发送到第二家服务。
+• 设置中心　可管理联网权限和本地索引，选择翻译来源、核对登录和缓存、试验文件名识别。只有选择相应联网功能才向来源提交编号、片名或可用简介。翻译回退可能把相同待译内容发送到第二家服务。
 
 注意
 表头全选覆盖当前筛选的所有页，筛选外的行不参与本轮工作台操作。草稿只保留在当前会话，重新扫描或退出前请先保存或导出。扫描结果默认在本机保存，手填草稿不会写入索引。

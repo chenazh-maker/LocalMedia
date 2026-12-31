@@ -133,16 +133,26 @@ type castLink struct {
 	Roman string `json:"name_romaji"`
 }
 type dvdRecord struct {
-	Full      string     `json:"jacket_full_url"`
-	Thumb     string     `json:"jacket_thumb_url"`
-	Front     string     `json:"jacket_front_url"`
-	DVD       string     `json:"dvd_id"`
-	Content   string     `json:"content_id"`
-	Original  string     `json:"title_ja"`
-	Date      string     `json:"release_date"`
-	Studio    string     `json:"maker_name_ja"`
-	Actresses []castLink `json:"actresses"`
-	Actors    []castLink `json:"actors"`
+	Tags       json.RawMessage `json:"tags"`
+	Genres     json.RawMessage `json:"genres"`
+	StudioEN   string          `json:"maker_name_en"`
+	Directors  []castLink      `json:"directors"`
+	Categories json.RawMessage `json:"categories"`
+	Full       string          `json:"jacket_full_url"`
+	Thumb      string          `json:"jacket_thumb_url"`
+	Front      string          `json:"jacket_front_url"`
+	DVD        string          `json:"dvd_id"`
+	Content    string          `json:"content_id"`
+	Original   string          `json:"title_ja"`
+	TitleEN    string          `json:"title_en"`
+	TitleZH    string          `json:"title_zh"`
+	DescJA     string          `json:"description_ja"`
+	DescEN     string          `json:"description_en"`
+	DescZH     string          `json:"description_zh"`
+	Date       string          `json:"release_date"`
+	Studio     string          `json:"maker_name_ja"`
+	Actresses  []castLink      `json:"actresses"`
+	Actors     []castLink      `json:"actors"`
 }
 
 func r18Lookup(id string) string { return r18Base + "dvd_id=" + url.PathEscape(id) + "/json" }
@@ -193,11 +203,21 @@ func (l *Library) r18Metadata(id string) (Metadata, error) {
 	}
 	original := titleText(id, strings.Join(strings.Fields(rec.Original), " "))
 
-	m := Metadata{ID: id, Original: original, Date: releaseDate(rec.Date), Page: addr}
+	m := Metadata{ID: id, Original: original, Date: releaseDate(rec.Date), Page: addr,
+		EnglishTitle: rec.TitleEN, ChineseTitle: rec.TitleZH, JapanesePlot: rec.DescJA, EnglishPlot: rec.DescEN, ChinesePlot: rec.DescZH}
 	if validName(rec.Studio) {
 		m.Studio = strings.TrimSpace(rec.Studio)
 	}
+	m.EnglishStudio = rec.StudioEN
+	for _, a := range rec.Directors {
+		if name := m.recordName(a); name != "" {
+			m.Directors = appendUnique(m.Directors, name)
+		}
+	}
+	m.Genres = appendUnique(categoryNames(rec.Categories), categoryNames(rec.Genres)...)
+	m.Tags = categoryNames(rec.Tags)
 	for _, a := range append(rec.Actresses, rec.Actors...) {
+		m.recordName(a)
 		for _, name := range []string{a.Kanji, a.Kana, a.Roman} {
 			if validName(name) {
 				m.addActor(name)

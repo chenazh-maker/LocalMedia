@@ -14,6 +14,7 @@ import (
 )
 
 type changePlan struct {
+	titleNotice string
 	*Item
 	oldArt                                    Cover
 	artPlan, fields, newTitle, backup, result string
@@ -110,6 +111,9 @@ func (p *changePlan) selectArt(force bool) {
 	}
 }
 func (p *changePlan) planNFO(l *Library, retitle, translate bool) {
+	p.planRefresh(l, retitle, translate, false)
+}
+func (p *changePlan) planRefresh(l *Library, retitle, translate, syncTitle bool) {
 	if p.Old.NFO == "" {
 		p.fields = "无旧 NFO，菜单 3 → 2 可补"
 		return
@@ -123,7 +127,7 @@ func (p *changePlan) planNFO(l *Library, retitle, translate bool) {
 	m, e := l.itemMetadata(p.Item)
 	if e != nil {
 		p.note(e.Error())
-		if !translate {
+		if !translate && !syncTitle {
 			p.fields = "未找到可核实资料"
 			return
 		}
@@ -152,16 +156,51 @@ func (p *changePlan) planNFO(l *Library, retitle, translate bool) {
 		m = Metadata{ID: p.ID, Original: original}
 		p.note("使用已有 NFO 中的日文原名")
 	}
+	m = l.augmentLanguage(m)
+	prior, parseErr := infoFrom(raw)
+	if parseErr != nil {
+		p.fields = "原件检查失败"
+		return
+	}
+	if syncTitle && strings.TrimSpace(prior.Original) != "" && !sameWork(Metadata{ID: p.ID, Original: prior.Original}, m) {
+		p.fields = "原名与来源不一致，跳过"
+		p.titleNotice = p.fields
+		return
+	}
+	if prior.Plot == "" && m.Page != "" {
+		m.Plot = l.localizedPlot(m)
+	}
 	p.Info = m
+	if syncTitle {
+		_, current := splitNumber(p.ID, prior.Title)
+		_, original := splitNumber(p.ID, m.Original)
+		// Preserve titles already in the target language. An explicit retranslation is still available.
+		if current != "" && current != original && goodTranslation(current, "") {
+			p.ZH = ""
+		} else {
+			p.ZH = p.targetTitle(l, m)
+			retitle = p.ZH != ""
+			if !retitle && m.Page == "" {
+				p.fields = "未找到可核实资料"
+				return
+			}
+		}
+	}
+	if retitle && p.ZH == "" {
+		p.ZH = catalogTitle(m)
+	}
 	if translate {
 		_, original := splitNumber(p.ID, m.Original)
 		if !validName(original) || anyCodeRE.MatchString(original) || (anyCodeRE.MatchString(m.Original) && !idPattern(p.ID).MatchString(m.Original)) {
 			p.fields = "日文原名无效或番号冲突，跳过"
 			return
 		}
-		p.ZH, p.TitleSource = l.chinese(Metadata{ID: p.ID, Original: original})
+		localized := m
+		localized.Original = original
+		p.ZH, p.TitleSource = l.chinese(localized)
 		retitle = p.ZH != ""
 		if !retitle {
+			p.missingTitle(l)
 			p.TitleSource = cleanTranslationReason(p.TitleSource) + "，保留显示片名"
 
 			if l.offline {

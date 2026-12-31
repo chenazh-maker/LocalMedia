@@ -26,7 +26,7 @@ func subPrevious(logs, root string) (map[string]bool, error) {
 		if !f.IsDir() || !dedup.PlainDir(d) {
 			continue
 		}
-		p := filepath.Join(d, "字幕待重试.json")
+		p := filepath.Join(d, retryFile())
 		st, e := os.Lstat(p)
 		if e != nil || !dedup.NormalFile(st) || st.ModTime().UnixNano() <= latest {
 			continue

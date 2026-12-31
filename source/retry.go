@@ -93,6 +93,8 @@ func (l *Library) fillText(x *Item) error {
 		}
 		return e
 	}
+	m = l.augmentLanguage(m)
+	m.Plot = l.localizedPlot(m)
 	x.Info = m
 	x.note("文字来源 " + sourceName(m))
 	if missing := incomplete(m); missing != "" {
@@ -101,8 +103,8 @@ func (l *Library) fillText(x *Item) error {
 	if x.ZH == "" {
 		x.ZH, x.TitleSource = l.chinese(m)
 	} else {
-		x.TitleSource = "本地中文片名表"
-		l.live.show("中文片名", x.ZH, x.TitleSource)
+		x.TitleSource = map[string]string{"zh": "本地中文片名表", "en": "本地英文片名表", "original": "本机片名表"}[metaLanguage()]
+		l.live.show(localTitleLabel(), x.ZH, x.TitleSource)
 	}
 	x.NFOData, e = nfoBytes(m, x.ZH)
 	return e

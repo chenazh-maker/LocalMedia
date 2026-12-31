@@ -18,6 +18,7 @@ import (
 
 // Local listing cache only. Never deserialize a write plan or media entry.
 type historyHead struct {
+	TitleLang               string
 	Key, Root, Volume, Time string
 	Count, Files            int
 }
@@ -141,6 +142,13 @@ func (s *guiSession) historical(k string) (guiResult, error) {
 	sort.Strings(keys)
 	for i, rel := range keys {
 		row := h.Items[rel].Row
+		projectSub(&row)
+		if h.TitleLang != metaLanguage() {
+			row.Old = ""
+			if row.Action == "缺 NFO" {
+				row.Title = ""
+			}
+		}
 		row.Key = fmt.Sprintf("h%d", i)
 		row.Image = ""
 		row.Can = false
@@ -170,7 +178,7 @@ func folderStamp(dir string) string {
 }
 func prepareHistory(root, bin, base string, rep *dedup.Report, names map[string]string, force, enabled bool) (*historySet, map[string]guiRow, map[string]bool) {
 	key, vol := rootID(root)
-	h := &historySet{historyHead: historyHead{Key: key, Volume: vol, Root: root, Time: time.Now().Format("2006-01-02 15:04:05")}, Items: map[string]historyRow{}}
+	h := &historySet{historyHead: historyHead{TitleLang: metaLanguage(), Key: key, Volume: vol, Root: root, Time: time.Now().Format("2006-01-02 15:04:05")}, Items: map[string]historyRow{}}
 	cache := map[string]guiRow{}
 	fresh := map[string]bool{}
 	if !enabled || key == "" {
@@ -196,7 +204,7 @@ func prepareHistory(root, bin, base string, rep *dedup.Report, names map[string]
 			stamp = folderStamp(dir)
 			stamps[dir] = stamp
 		}
-		fingerprint := digest([]byte(fmt.Sprint("012", v.Solo, v.Pinned, stamp, rules, v.ID, v.Source, v.Reason, v.RuleEvidence, v.Segment, v.PartProof, names[v.ID])))
+		fingerprint := digest([]byte(fmt.Sprint("016-nfo", v.Solo, v.Pinned, stamp, rules, v.ID, v.Source, v.Reason, v.RuleEvidence, v.Segment, v.PartProof)))
 		h.Items[rel] = historyRow{Stamp: fingerprint}
 		if prev == nil {
 			continue
@@ -206,10 +214,15 @@ func prepareHistory(root, bin, base string, rep *dedup.Report, names map[string]
 			fresh[v.Path] = true
 			continue
 		}
-		if force || stamp == "" || old.Stamp != fingerprint || old.Row.Path != v.Path || old.Row.ID != v.ID || old.Row.Review || old.Row.Sub == "待核对" {
+		if force || stamp == "" || old.Stamp != fingerprint || old.Row.Path != v.Path || old.Row.ID != v.ID || old.Row.Review || old.Row.SubZH == "待核对" || old.Row.SubEN == "待核对" {
 			continue
 		}
 		row := old.Row
+		projectSub(&row)
+		row.Old = names[v.ID]
+		if row.Action == "缺 NFO" {
+			row.Title = row.Old
+		}
 		row.Options = nil
 		row.Image = ""
 		row.New = false

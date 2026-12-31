@@ -7,6 +7,7 @@ import (
 	"html/template"
 	"localmedia/dedup"
 	"localmedia/internal/session"
+	"localmedia/locales"
 	"os"
 	"path/filepath"
 	"strings"
@@ -59,7 +60,7 @@ func openPreview(dir string) {
 	}
 }
 func titleMap(base string) (map[string]string, error) {
-	return readTitles(filepath.Join(base, "中文片名.txt"))
+	return readTitles(filepath.Join(base, titleFile()))
 }
 func readTitles(path string) (map[string]string, error) {
 	m := map[string]string{}
@@ -465,8 +466,9 @@ func report(dir string, items []*Item, label string, l *Library) error {
 	}
 	var b strings.Builder
 	t, e := template.New("report").Funcs(template.FuncMap{
+		"tr": locales.Text,
 		"actions": func(i *Item) string {
-			return i.actions()
+			return locales.Text(i.actions())
 		},
 		"javdb": func(id string) string {
 			if !supported.MatchString(id) {
@@ -475,7 +477,7 @@ func report(dir string, items []*Item, label string, l *Library) error {
 			return productURL(id, "JavDB")
 		},
 		"actors": func(m Metadata) string { return strings.Join(m.Actors, "、") },
-	}).Parse(reportPage)
+	}).Parse(reportTemplate())
 	if e != nil {
 		return e
 	}
@@ -499,3 +501,35 @@ const reportPage = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><met
 {{else}}{{with .CropFile}}<p><a href="../../缓存/{{.}}" target="_blank"><img src="../../缓存/{{.}}" alt="裁剪后预览" loading="lazy" style="max-width:100%;max-height:360px"></a></p>{{end}}{{if .A.SHA}}<a href="../../缓存/{{.A.File}}" target="_blank">A　{{.A.CID}}　{{.A.W}} × {{.A.H}}</a>　{{end}}
 {{if .B.SHA}}<a href="../../缓存/{{.B.File}}" target="_blank">B　{{.B.CID}}　{{.B.W}} × {{.B.H}}</a>{{end}}
 {{end}}</article>{{end}}</html>`
+
+func reportTemplate() string {
+	if !locales.English() {
+		return reportPage
+	}
+	return strings.NewReplacer(
+		"lang=\"zh-CN\"", "lang=\"en\"",
+		"本地影音 LocalMedia", "LocalMedia",
+		" 个处理目标 · 缓存命中 ", " items · Cache hits ",
+		" 项 · 网络请求 ", " · Requests ",
+		"}} 次", "}}",
+		"打开封面处理报告", "Open cover report",
+		"打开 NFO 处理报告", "Open NFO report",
+		"去 JavDB 手动查", "Look up on JavDB",
+		"计划　", "Plan · ",
+		"执行结果　", "Result · ",
+		"文字资料与来源", "Metadata and sources",
+		"资料来源", "Source",
+		"补充资料", "Additional data",
+		"自动选择 ", "Auto-selected ",
+		"画面近似", "Similar images",
+		"画面有差异", "Different images",
+		"裁剪后预览", "Crop preview",
+		"高清原生竖图 → 高清横图裁右侧 → 低清原生竖图 → 低清横图裁右侧。原图短边至少 480 且长边至少 640 像素归入清晰档。标准比例横图没有可辨书脊时裁右半幅，非典型比例整图仅作备用。同档按总像素、边缘清晰度和文件大小选择。已有封面保留。单图、低清图、横图、差异图和缺图等项目列入「封面处理报告.xlsx」的「待处理」页。", "High-resolution portraits are preferred, followed by high-resolution crops and lower-resolution images. The threshold is 480 × 640. Existing covers are preserved. Review uncertain choices in the cover report.",
+		"只新建缺失的 NFO。未核实原名时不生成 NFO，仍可补封面。已有 NFO 缺原名时会在报告中标注。按 4 可修订待写入片名。", "Only missing NFOs with a verified original title can be created. Covers can be added independently.",
+		"{{.Label}}", "{{tr .Label}}",
+		"{{.TitleSource}}", "{{tr .TitleSource}}",
+		"{{.Note}}", "{{tr .Note}}",
+		"{{.Result}}", "{{tr .Result}}",
+		"{{.Why}}", "{{tr .Why}}",
+	).Replace(reportPage)
+}

@@ -81,9 +81,15 @@ func cleanTranslationReason(s string) string {
 	return strings.NewReplacer("，使用原名", "", "，保留原名", "", "，保留显示片名", "").Replace(s)
 }
 func (l *Library) chinese(m Metadata) (string, string) {
+	if metaLanguage() == "original" {
+		return "", "保留原名"
+	}
+	if candidate := catalogTitle(m); candidate != "" {
+		return candidate, "资料来源提供的译名"
+	}
 	zh, src := l.translateOriginal(m)
 	if zh != "" {
-		l.live.show("中文片名", zh, src)
+		l.live.show(localTitleLabel(), zh, src)
 	} else if l.translate && !l.offline {
 		src = cleanTranslationReason(src)
 		if !strings.Contains(src, "谷歌") && (l.engine == "1" || l.engine == "") {

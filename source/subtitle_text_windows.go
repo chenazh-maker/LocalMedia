@@ -193,27 +193,46 @@ func subScore(c []subCue) (float64, int, int64) {
 	return float64(common) / float64(max(1, han)), han, last
 }
 func subRead(b []byte, source, name string, existing bool) (*subOption, error) {
+	return readSubtitle(b, source, name, existing, subLanguage())
+}
+func readSubtitle(b []byte, source, name string, existing bool, lang string) (*subOption, error) {
+	en := lang == "en"
 	var best []subCue
 	var end int64
 	var score float64
 	var enc string
 	err := fmt.Errorf("无法解析字幕或编码")
-	for _, cp := range []uintptr{0, 54936, 950} {
+	encodings := []uintptr{0, 54936, 950}
+	if en {
+		encodings = []uintptr{0, 1252}
+	}
+	for _, cp := range encodings {
 		s := subDecode(b, cp)
 		if s == "" {
 			continue
 		}
 		cues, bad := subParse(s)
-		sc, han, t := subScore(cues)
+		var sc float64
+		var han int
+		var t int64
+		if en {
+			sc, han, t = englishScore(cues)
+		} else {
+			sc, han, t = subScore(cues)
+		}
 		switch {
 		case len(cues) == 0 || bad*100 > len(cues)*3:
 			err = fmt.Errorf("格式或时间码异常")
 		case !existing && (len(cues) < 20 || t < 600000 || han < 60):
 			err = fmt.Errorf("字幕过短，疑似片段")
 		case sc <= .045:
-			err = fmt.Errorf("中文比例不足或乱码")
+			if en {
+				err = fmt.Errorf("英文比例不足或乱码")
+			} else {
+				err = fmt.Errorf("中文比例不足或乱码")
+			}
 		case sc > score:
-			best, score, end, enc = cues, sc, t, map[uintptr]string{0: "Unicode", 54936: "GB18030", 950: "Big5"}[cp]
+			best, score, end, enc = cues, sc, t, map[uintptr]string{0: "Unicode", 54936: "GB18030", 950: "Big5", 1252: "Windows-1252"}[cp]
 		}
 		if cp == 0 {
 			break
@@ -241,7 +260,10 @@ func subRead(b []byte, source, name string, existing bool) (*subOption, error) {
 		}
 	}
 	raw := out.String()
-	simp := subSimplify(raw)
+	simp := raw
+	if !en {
+		simp = subSimplify(raw)
+	}
 	if simp != raw && strings.IndexFunc(raw, subKana) >= 0 {
 		// Keep original Japanese dialogue intact when producing simplified Chinese.
 		src, dst := strings.Split(raw, "\n"), strings.Split(simp, "\n")
@@ -262,7 +284,7 @@ func subRead(b []byte, source, name string, existing bool) (*subOption, error) {
 		v := best[i]
 		lines := strings.Split(v.line, "\n")
 		for i, s := range lines {
-			if strings.IndexFunc(s, subKana) < 0 {
+			if !en && strings.IndexFunc(s, subKana) < 0 {
 				lines[i] = subSimplify(s)
 			}
 		}

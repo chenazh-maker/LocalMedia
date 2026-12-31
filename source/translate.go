@@ -60,10 +60,10 @@ func chunks(t string) []string {
 }
 func (l *Library) memoryChinese(m Metadata) (string, string) {
 	original := strings.TrimSpace(m.Original)
-	key := digest([]byte("ja|zh-CN\n" + original))
-	file := filepath.Join(l.dir, "zh-"+m.ID+".json")
+	key := digest([]byte("ja|" + targetCode() + "\n" + original))
+	file := filepath.Join(l.dir, metaLanguage()+"-"+m.ID+".json")
 	var tc translatedTitle
-	if d, e := readSmall(file, 16384); e == nil && json.Unmarshal(d, &tc) == nil && tc.OriginalHash == key && goodChinese(tc.Chinese, original) {
+	if d, e := readSmall(file, 16384); e == nil && json.Unmarshal(d, &tc) == nil && tc.OriginalHash == key && goodTranslation(tc.Chinese, original) {
 		l.hits++
 		return tc.Chinese, "本地译文缓存 · MyMemory"
 	}
@@ -79,7 +79,7 @@ func (l *Library) memoryChinese(m Metadata) (string, string) {
 		if strings.TrimSpace(s) == "" {
 			continue
 		}
-		q := url.Values{"q": {s}, "langpair": {"ja|zh-CN"}, "mt": {"1"}}
+		q := url.Values{"q": {s}, "langpair": {"ja|" + targetCode()}, "mt": {"1"}}
 		d, e := l.fetch("https://"+host+"/get?"+q.Encode(), 1<<20)
 		if e != nil {
 			return "", "翻译未完成，使用原名 · " + e.Error()
@@ -111,11 +111,14 @@ func (l *Library) memoryChinese(m Metadata) (string, string) {
 			}
 			return "", "翻译服务暂不可用，保留原名"
 		}
+		if metaLanguage() == "en" && out.Len() > 0 {
+			out.WriteByte(' ')
+		}
 		out.WriteString(text)
 	}
 	zh := strings.Join(strings.Fields(out.String()), " ")
-	if !goodChinese(zh, original) {
-		return "", "未能确认中文译文，保留原名"
+	if !goodTranslation(zh, original) {
+		return "", "未能确认目标语言译文，保留原名"
 	}
 	data, _ := json.MarshalIndent(translatedTitle{key, zh}, "", "  ")
 	if saveCache(file, data) != nil {
@@ -132,7 +135,7 @@ func setTitle(base, id, title string) error {
 	if _, e := titleMap(base); e != nil {
 		return e
 	}
-	p := filepath.Join(base, "中文片名.txt")
+	p := filepath.Join(base, titleFile())
 	d, e := readSmall(p, 4<<20)
 	if e != nil && !os.IsNotExist(e) {
 		return e
@@ -151,7 +154,7 @@ func setTitle(base, id, title string) error {
 	}
 	result := []byte(strings.Trim(strings.Join(lines, "\r\n"), "\r\n") + "\r\n")
 	if len(result) > 4<<20 {
-		return fmt.Errorf("中文片名文件过大")
+		return fmt.Errorf("本机片名文件过大")
 	}
 	return saveCache(p, result)
 }

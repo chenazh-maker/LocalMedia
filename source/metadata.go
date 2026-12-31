@@ -172,6 +172,12 @@ func parseDB(id, page, body string) (Metadata, error) {
 					m.addActor(a)
 				}
 			}
+		case "導演", "导演", "監督", "Director", "Directors":
+			m.Directors = appendUnique(m.Directors, annotationList(value)...)
+		case "Tags", "Tag", "标签", "標籤", "タグ":
+			m.Tags = appendUnique(m.Tags, annotationList(value)...)
+		case "類別", "类别", "ジャンル", "Genres", "Genre":
+			m.Genres = appendUnique(m.Genres, annotationList(value)...)
 		case "片商", "メーカー", "Studio", "Maker":
 			if validName(value) {
 				m.Studio = value
@@ -214,6 +220,8 @@ func parseBus(id, page, body string) (Metadata, error) {
 			verified = true
 		case "発売日", "發行日期", "发行日期", "Release Date", "Released Date", "發售日期":
 			m.Date = releaseDate(value)
+		case "導演", "导演", "監督", "Director":
+			m.Directors = appendUnique(m.Directors, annotationList(value)...)
 		case "メーカー", "製作商", "制作商", "Studio":
 			if validName(value) {
 				m.Studio = value
@@ -242,6 +250,11 @@ func parseBus(id, page, body string) (Metadata, error) {
 	}
 	for _, block := range regexp.MustCompile(`(?is)<(?:div|span)\b[^>]*class=["'][^"']*\b(?:star-name|genre)\b[^"']*["'][^>]*>(.*?)</(?:div|span)>`).FindAllStringSubmatch(body, -1) {
 		actorsIn(&m, block[1])
+		for _, a := range anchorRE.FindAllStringSubmatch(block[1], -1) {
+			if strings.Contains(attr(a[1], "href"), "/genre/") {
+				m.Genres = appendUnique(m.Genres, cleanText(a[2]))
+			}
+		}
 	}
 	if m.Original == "" {
 		return m, fmt.Errorf("未提取到原名")
@@ -374,7 +387,7 @@ func (l *Library) metadata(id string) (Metadata, error) {
 		}
 		l.logStep(source, "番号与原名已核实")
 		if best.Original != "" && strings.Join(strings.Fields(best.Original), "") == strings.Join(strings.Fields(m.Original), "") && (best.Date == "" || m.Date == "" || strings.HasPrefix(best.Date, m.Date) || strings.HasPrefix(m.Date, best.Date)) {
-			changed := false
+			changed := best.addLocalization(m)
 			if len(m.Date) > len(best.Date) {
 				changed = true
 				best.Date = m.Date

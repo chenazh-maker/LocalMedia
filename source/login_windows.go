@@ -84,7 +84,7 @@ func startWindow(base, exe, profileName string, dest **localViewer) error {
 			env = append(env, v)
 		}
 	}
-	cmd.Env = env
+	cmd.Env = append(env, "LM_UI="+uiLanguage(), "LM_TRANSLATE="+targetCode())
 	writer, e := cmd.StdinPipe()
 	if e != nil {
 		return e

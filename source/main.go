@@ -12,7 +12,7 @@ import (
 	"localmedia/internal/session"
 )
 
-const desktopVersion = "0.1.5"
+const desktopVersion = "0.1.6"
 const desktopBrand = "本地影音 LocalMedia " + desktopVersion
 
 func home(w io.Writer, state *session.State) {

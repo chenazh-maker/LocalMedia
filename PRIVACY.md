@@ -15,7 +15,15 @@
 
 纯净版默认联网前询问。本次运行允许在退出后失效，始终允许会保存到下次启动。可随时在设置中心改回询问或离线。
 
-### 0.1.5 联网目标
+### 0.1.6 语言设置
+
+界面、资料和字幕偏好保存在程序旁的 `本机资料/languages.json`。切换语言只使用本机资源，不会发送翻译请求或自动更改媒体文件。启用持久索引后，会保存两种字幕的识别状态，可能包含影片简介。译名表、翻译缓存与字幕重试列表按语言分开。请勿分享本机资料目录。
+
+资料语言转换只在主动执行时发生。使用来源资料时可能按番号向既有来源查询对应条目，包括按相同番号和原名核对的 R18.dev 补充资料。不下载全量数据库。转换前可选择是否联网翻译日文片名及简介，包括已有 NFO 中的日文简介。演员、导演、厂商和自定义标签不会作为独立字段送去翻译。对照表在本机匹配。转换和补字段的记录目录中包含原 NFO 备份。
+
+Changing languages is local. Online lookups may send catalog IDs. When machine translation is enabled, the selected service can receive original titles and available descriptions, including Japanese plots from existing NFOs during conversion. Fallback can send the same text to a second provider. Local records may contain paths, titles and summaries.
+
+### 0.1.6 联网目标
 
 下表按源码列出联网功能的主要请求目标与允许的候选来源。一次操作只会使用其中一部分，具体取决于编号、缓存命中、服务可用性、翻译选择和登录状态。编号与片名本身也可能透露观看偏好。
 
@@ -28,13 +36,13 @@
 | 站点封面与缩略图 | `jdbstatic.com`、`jdbimgs.com`、`static.javcdn.vip` 及前述资料站点允许的图片域名 | 封面或缩略图资源路径，可能含编号、图片标识和查询参数 |
 | 迅雷字幕搜索与候选下载 | `api-shoulei-ssl.xunlei.com`、`subtitle.v.geilijiasu.com` | 使用番号搜索，按候选链接获取字幕。此处不计算或发送视频内容哈希 |
 | Subtitle Cat 字幕检索与下载 | `www.subtitlecat.com`、`subtitlecat.com` | 搜索用番号、候选详情页和字幕资源路径 |
-| Google 网页翻译 | `translate.google.com` | 待译片名、源语言和目标语言，由独立浏览器助手打开 |
-| MyMemory 翻译 | `api.mymemory.translated.net` | 待译片名、语言对和翻译选项。启用回退时，同一片名可能交给两家服务 |
+| Google 网页翻译 | `translate.google.com` | 待译片名或可用简介、源语言和目标语言，由独立浏览器助手打开 |
+| MyMemory 翻译 | `api.mymemory.translated.net` | 待译片名或可用简介、语言对和翻译选项。启用回退时，同一待译内容可能交给两家服务 |
 | JavDB 登录与已登录查询 | `javdb.com`、`www.javdb.com` | 登录页接收用户输入。独立浏览器配置可能保留会话 Cookie，并在查询时按站点规则携带 |
 
 部分资料站点允许 `www` 与主域名之间跳转。图片候选还可能使用 `javdb.com`、`javbus.com`、`jdbstatic.com`、`jdbimgs.com`、`javlibrary.com`、`r18.dev` 及补充资料站点的子域名。具体校验规则见源码 `source/fallback.go`、`source/catalog_art.go`、`source/redirects.go` 和 `source/subtitle_sources.go`。
 
-上述域名按程序主动构造或校验的请求整理。浏览器加载第三方网页时，网页还可能请求其他脚本、图片、验证服务等资源。系统网络设置、代理、DNS 和 WebView2 自身流量不在此表内。服务端通常能看到来源 IP、请求时间和客户端信息。核心程序的直接 HTTPS 请求使用 `LocalMedia/0.1.5`，浏览器助手使用浏览器自身的标识。
+上述域名按程序主动构造或校验的请求整理。浏览器加载第三方网页时，网页还可能请求其他脚本、图片、验证服务等资源。系统网络设置、代理、DNS 和 WebView2 自身流量不在此表内。服务端通常能看到来源 IP、请求时间和客户端信息。核心程序的直接 HTTPS 请求使用 `LocalMedia/0.1.6`，浏览器助手使用浏览器自身的标识。
 
 部分来源可能包含成人内容。请遵守访问地的规定、年龄限制和各服务条款。外部服务可能变更或停止工作。
 

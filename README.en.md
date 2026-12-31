@@ -4,13 +4,15 @@
   <p><a href="README.md" lang="zh-CN">简体中文</a> · <strong>English</strong></p>
   <p><strong>A lightweight, local-first movie library manager for Windows</strong></p>
   <p>Find missing artwork, compare subtitles and spot duplicates across drives.</p>
-  <p><kbd>Windows x64</kbd> <kbd>v0.1.5</kbd> <kbd>Portable</kbd> <kbd>Free</kbd> <kbd>MIT</kbd></p>
+  <p><kbd>Windows x64</kbd> <kbd>v0.1.6</kbd> <kbd>Portable</kbd> <kbd>Free</kbd> <kbd>MIT</kbd></p>
   <p><strong><a href="#download">Download</a></strong> · <a href="#demo">Demo</a> · <a href="#themes">Themes</a> · <a href="#scope">Supported media</a> · <a href="#roadmap">Roadmap</a></p>
 </div>
 
 ![The LocalMedia workbench in Mint Air, showing metadata, artwork and subtitle status for five sample titles](docs/images/workbench.png)
 
-**Before you try it** — The app currently uses Simplified Chinese. This guide includes the Chinese button labels so you can follow along. Version 0.1.5 identifies Japanese titles by catalog number. [Check the current scope](#scope) before scanning a library.
+**New in 0.1.6** — Choose English or Simplified Chinese in **Settings → Language & region**. Metadata and subtitles can each follow the interface or use a separate language. Changing preferences leaves existing files untouched. [Download for Windows](#download) · [Check supported media](#scope)
+
+*Screenshots and the demo show an earlier Chinese interface. Some controls have moved.*
 
 ## What does LocalMedia do?
 
@@ -31,7 +33,7 @@ You can switch between local disks, removable drives, mapped drives and NAS shar
 
 ### One missing cover in a collection of 366 movies
 
-Select **缺封面** (missing cover) to narrow the list to one movie. Click **一键补齐** (fill missing items), check the selection and choose **准备任务** (prepare task). In this example, the preview shows one NFO file and one cover for that movie. **The movie folder stays untouched until you confirm the write.**
+Select **No cover** to narrow the list to one movie. Click **Fill missing**, check the selection and choose **Prepare tasks**. In this example, the preview shows one NFO file and one cover for that movie. **The movie folder stays untouched until you confirm the write.**
 
 ![Filtering for a missing cover and reviewing the proposed changes for one movie](docs/images/one-click.gif)
 
@@ -50,10 +52,11 @@ Select **缺封面** (missing cover) to narrow the list to one movie. Click **�
 | In the app | What you can do |
 | --- | --- |
 | 影片工作台 · Workbench | Scan folders and filter for new items, missing metadata, covers or subtitles, and titles that need review. |
-| 一键补齐 · Fill missing items | Select titles, preview changes in groups and confirm. A new minimal NFO requires a reliable original title. |
-| 资料与封面 · Metadata and artwork | Fill gaps or run an upgrade separately. Compare the current image with alternatives and choose which to keep. |
+| 一键补齐 · Fill missing items | Add missing files only. Preview and confirm each group. A new minimal NFO requires a reliable original title. |
+| Metadata & covers | Fill gaps or run an upgrade separately. Compare the current image with alternatives and choose which to keep. |
+| Convert metadata | Under Metadata & covers, choose a target language and the fields to change in existing NFO files. Review differences before saving. Backups are required. [See the glossary](source/locales/nfo-terms.json). |
 | 片名自定义 · Custom titles | Edit cells or paste rows from Excel. Changing only the display title preserves other fields in the existing NFO. |
-| 中文字幕 · Chinese subtitles | Check external files, match subtitles from other folders, search for candidates and compare text side by side. Back up existing subtitles before replacing them. |
+| Chinese or English subtitles | Check external files, match subtitles from other folders, search for candidates and compare text side by side. Back up existing subtitles before replacing them. |
 | 文件管理 · File management | Search one folder tree or multiple drives for likely duplicates. To organize files into folders, select eligible items, review their destinations and confirm the moves. |
 | 目录历史 · Folder history | Use the local index to reuse unchanged scan results, see new items and revisit previous inventories. |
 | 任务中心 · Task center | Queue tasks, minimize the progress panel and reopen pending previews. Check reports and backups in the history. Export the workbench list to Excel. |
@@ -95,10 +98,10 @@ Compare the old and new display titles before saving. LocalMedia updates the tit
 
 **Windows x64** requires .NET Framework 4.8 and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The portable build runs without Go, Node.js or Office.
 
-1. Download [LocalMedia-0.1.5-Windows-x64.zip](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.5/LocalMedia-0.1.5-Windows-x64.zip) and [SHA256SUMS.txt](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.5/SHA256SUMS.txt) from the [v0.1.5 release](https://github.com/chenazh-maker/LocalMedia/releases/tag/v0.1.5). The app is unsigned. Check the archive before running it.
+1. Download [LocalMedia-0.1.6-Windows-x64.zip](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/LocalMedia-0.1.6-Windows-x64.zip) and [SHA256SUMS.txt](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/SHA256SUMS.txt) from the [v0.1.6 release](https://github.com/chenazh-maker/LocalMedia/releases/tag/v0.1.6). The app is unsigned. Check the archive before running it.
 2. Extract the entire ZIP into a new writable folder outside your library and any synced folders. Launch **`LocalMedia.exe`**. Keep the other executables, DLLs and subfolders together.
-3. For a first run, choose **仅离线** (offline only) at the bottom left. Click **浏览** (browse), select a copy of a test folder and click **扫描目录** (scan folder). [See the start screen](docs/images/home.png)
-4. Open **待核对** (needs review) to confirm catalog numbers and which files belong together. Filter for missing items, review the proposed changes and confirm only what you want to write.
+3. For a first run, choose **Offline only** at the bottom left. Click **Browse**, select a copy of a test folder and click **Scan folder**. [See the start screen](docs/images/home.png)
+4. Open **Review** to confirm catalog numbers and which files belong together. Filter for missing items, review the proposed changes and confirm only what you want to write.
 
 <details>
 <summary>How do I verify the download?</summary>
@@ -106,22 +109,22 @@ Compare the old and new display titles before saving. LocalMedia updates the tit
 Open PowerShell in the download folder and run the following command.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\LocalMedia-0.1.5-Windows-x64.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\LocalMedia-0.1.6-Windows-x64.zip'
 ```
 
 Compare the full hash with the matching entry in `SHA256SUMS.txt` from the same release. If they differ, do not run the app.
 
 </details>
 
-Further reading in Simplified Chinese · [User guide](Readme.txt) · [Changelog](CHANGELOG.md) · [Feedback](CONTRIBUTING.md)
+[Quick start in English and Chinese](Readme.txt) · [Changelog](CHANGELOG.md) · [Feedback](CONTRIBUTING.md)
 
 <a name="scope" id="scope"></a>
 
-## What version 0.1.5 supports
+## What version 0.1.6 supports
 
 This release organizes Japanese movies by catalog numbers found in filenames and folder names. **Testing has focused on Japanese adult video (JAV) collections.** Review ambiguous numbers, possible multipart titles and folders containing several movies before writing any files.
 
-The interface is in Simplified Chinese. The repository and portable build include no movies, third-party cover collections or subtitle libraries. Some optional online sources may contain adult material. Observe applicable age restrictions and service terms.
+The interface supports English and Simplified Chinese. Some reports and provider data stay in their original language. The repository and portable build include no movies, third-party cover collections or subtitle libraries. Some optional online sources may contain adult material. Observe applicable age restrictions and service terms.
 
 <a name="roadmap" id="roadmap"></a>
 
@@ -139,7 +142,7 @@ Future features have no scheduled release dates.
 
 ## Privacy and file safety
 
-- **You control online lookups.** The default is to ask first. You can allow access for this session, always allow it or stay offline. Queries may send catalog numbers, titles or resource identifiers. Accessing a NAS share still uses the network. [Domains and data sent, in Chinese](PRIVACY.md)
+- **You control online lookups.** The default is to ask first. You can allow access for this session, always allow it or stay offline. Lookups may send catalog numbers or resource identifiers. Online translation can send Japanese titles and available descriptions to translation providers. Accessing a NAS share still uses the network. [Domains and data sent, in Chinese](PRIVACY.md)
 - **The index stays local.** The `本机资料` folder beside the app may contain plain-text paths, reports, caches, sign-in state and backups. The privacy mask affects the display only. Check screenshots and spreadsheets before sharing.
 - **Review file operations.** Duplicate checks list possible matches based on identification results. They do not compare video content or delete videos. Folder organization works on the selected folder’s immediate contents and preserves filenames. Moves require confirmation.
 - **Back up important files.** Stopping a task does not undo completed changes. Try bulk operations on copies first and check the operation history.

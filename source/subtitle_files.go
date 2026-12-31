@@ -13,7 +13,14 @@ import (
 	"syscall"
 )
 
+type sideSnapshot struct {
+	entries []os.DirEntry
+	raw     map[string][]byte
+	bytes   int
+}
 type subRow struct {
+	lang                                                                        string
+	snapshot                                                                    *sideSnapshot
 	multi                                                                       bool
 	No, Part, Parts, Pick                                                       int
 	ID, Video, Stamp, Target, Old, OldHash, Block, State, Reason, Info, Segment string
@@ -102,7 +109,7 @@ func subRowsForReport(rep *dedup.Report) ([]*subRow, error) {
 			_, group, _ = dedup.PartSet(paths)
 		}
 		for i, p := range paths {
-			r := &subRow{No: len(rows) + 1, Video: p, ID: v.ID, Stamp: subVideoStamp(p), Block: v.Reason, Target: subStem(p) + ".zh-CN.srt", Segment: v.Segment, Info: v.MediaNotice}
+			r := &subRow{No: len(rows) + 1, Video: p, ID: v.ID, Stamp: subVideoStamp(p), Block: v.Reason, Target: subStem(p) + subExtension(), Segment: v.Segment, Info: v.MediaNotice}
 			r.multi = v.Mixed || counts[filepath.Dir(v.Path)] > 1
 			r.fromNFO = v.Source == "NFO"
 			if v.FolderFallback && !strings.EqualFold(v.FolderAnchor, filepath.Dir(p)) {
@@ -183,9 +190,25 @@ func subExisting(video string) (string, string, error) {
 func (r *subRow) existing() (string, string, error) {
 	video := r.Video
 	dir, stem := filepath.Dir(video), strings.ToLower(subStem(filepath.Base(video)))
-	files, e := os.ReadDir(dir)
-	if e != nil {
-		return "", "", e
+	lang := r.lang
+	if lang == "" {
+		lang = subLanguage()
+	}
+	en := lang == "en"
+	snap := r.snapshot
+	var files []os.DirEntry
+	if snap != nil {
+		files = snap.entries
+	}
+	if files == nil {
+		var e error
+		files, e = os.ReadDir(dir)
+		if e != nil {
+			return "", "", e
+		}
+		if snap != nil {
+			snap.entries = files
+		}
 	}
 	var siblings []string
 	count := 0
@@ -199,7 +222,7 @@ func (r *subRow) existing() (string, string, error) {
 		if strings.EqualFold(item.Name(), filepath.Base(video)) {
 			continue
 		}
-		if other == stem || other == stem+".zh-cn" || other+".zh-cn" == stem {
+		if other == stem || other == stem+".zh-cn" || other+".zh-cn" == stem || other == stem+".en" || other+".en" == stem {
 			return "", "", fmt.Errorf("多个视频的字幕命名冲突，已保护 %s", item.Name())
 		}
 		if strings.HasPrefix(other, stem+".") {
@@ -238,12 +261,30 @@ func (r *subRow) existing() (string, string, error) {
 			continue
 		}
 		tag := strings.TrimPrefix(base, stem)
-		labeled := subLabel.MatchString(tag)
+		zhTag, enTag := subLabel.MatchString(tag), englishTag.MatchString(tag)
+		labeled, otherLabel, safeTag := zhTag, enTag, subReplaceTag.MatchString(tag)
+		if en {
+			labeled, otherLabel, safeTag = enTag, zhTag, englishReplace.MatchString(tag)
+		}
+		if foreignTag.MatchString(tag) && !labeled {
+			continue
+		}
 		if !subSide(n) && (!labeled || !strings.HasSuffix(n, ".sup") && !strings.HasSuffix(n, ".sub") && !strings.HasSuffix(n, ".idx")) {
 			continue
 		}
 		p := filepath.Join(dir, f.Name())
-		b, err := readSmall(p, subCap)
+		var b []byte
+		var err error
+		if snap != nil {
+			b = snap.raw[p]
+		}
+		if b == nil {
+			b, err = readSmall(p, subCap)
+			if snap != nil && err == nil && snap.bytes+len(b) <= 8<<20 {
+				snap.raw[p] = b
+				snap.bytes += len(b)
+			}
+		}
 		if err != nil {
 			if labeled || tag == "" {
 				return "", "", fmt.Errorf("已有字幕无法安全检查，已保护 %s", f.Name())
@@ -256,16 +297,35 @@ func (r *subRow) existing() (string, string, error) {
 			}
 			r.ExistingIssue = "已有字幕为空，已保留原件，请核对"
 		} else if subSide(n) {
-			if _, err = subRead(b, "", "", true); err != nil {
+			if _, err = readSubtitle(b, "", "", true, lang); err != nil {
 				if !labeled {
-					continue
+					if otherLabel {
+						continue
+					}
+					other := "en"
+					if en {
+						other = "zh"
+					}
+					if _, ok := readSubtitle(b, "", "", true, other); ok == nil {
+						continue
+					}
+					r.ExistingIssue = "字幕语言不明，已保留原件，请核对"
+				} else {
+					r.ExistingIssue = "标注语言与字幕内容不符，已保留原件，请核对"
 				}
-				r.ExistingIssue = "标注中文的字幕未通过内容检查，已保留原件，请核对"
 			}
 		}
 		names = append(names, p)
-		if strings.HasSuffix(n, ".srt") && (tag == "" || labeled && subReplaceTag.MatchString(tag)) {
-			hash = digest(b)
+		// A read-only scan never prepares a replacement. Only live operations need the extra hash.
+		if snap == nil && strings.HasSuffix(n, ".srt") && ((tag == "" && r.ExistingIssue == "" || labeled && safeTag) && !otherLabel) {
+			other := "en"
+			if en {
+				other = "zh"
+			}
+			// Never replace a bilingual track or a valid track of the other language.
+			if _, second := readSubtitle(b, "", "", true, other); second != nil {
+				hash = digest(b)
+			}
 		}
 	}
 	if r.fromNFO && !confirmed {
@@ -303,7 +363,7 @@ func (r *subRow) inspect(replace bool) {
 	if r.Old != "" {
 		if !replace || r.OldHash == "" {
 			r.State = "已有字幕"
-			r.Reason = "保留已有中文字幕"
+			r.Reason = subtitleLabel("保留已有中文字幕")
 			if r.ExistingIssue != "" {
 				r.Reason = r.ExistingIssue
 			}
@@ -596,6 +656,9 @@ func subLocal(list []subLocalFile, id string) []subResult {
 			continue
 		}
 		total += len(b)
+		if subLanguage() == "en" && subLabel.MatchString(x.name) && !englishTag.MatchString(x.name) || subLanguage() == "zh" && englishTag.MatchString(x.name) && !subLabel.MatchString(x.name) {
+			continue
+		}
 		o, e := subRead(b, "本地", x.name, false)
 		if e != nil {
 			last = fmt.Errorf("%s · %w", x.origin(), e)

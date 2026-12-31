@@ -3,6 +3,10 @@ package main
 import "localmedia/dedup"
 
 type guiRequest struct {
+	TargetLang                                                             string
+	NFOFields                                                              []string
+	NFO                                                                    *nfoSettings
+	Languages                                                              languagePrefs
 	checked                                                                *dedup.Report
 	targets                                                                []*dedup.Entry
 	Scope                                                                  string
@@ -17,6 +21,10 @@ type guiRequest struct {
 }
 
 type guiRow struct {
+	TitleNotice                                                                                              string     `json:",omitempty"`
+	NFOChanges                                                                                               []nfoDelta `json:",omitempty"`
+	Gaps                                                                                                     bool       `json:",omitempty"`
+	SubZH, SubEN, Plot                                                                                       string
 	Candidates, Neighbors                                                                                    []string
 	Multi, Independent, Confirmed, CanReview, CanBatch                                                       bool
 	Pinned                                                                                                   string

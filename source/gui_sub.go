@@ -161,7 +161,7 @@ func guiSubPlan(q guiRequest, bin, base string, providers []*subProvider) (*guiP
 		return nil, err
 	}
 	if q.Mode == "3" {
-		task.rows[0].Target = filepath.Join(task.dir, task.rows[0].ID+".zh-CN.srt")
+		task.rows[0].Target = filepath.Join(task.dir, task.rows[0].ID+subExtension())
 	}
 	if !hasOptions {
 		return &guiPlan{View: task.finish()}, nil
@@ -432,7 +432,7 @@ func (t *guiSubTask) finish() guiResult {
 	}
 	out.Message = fmt.Sprintf("共 %d 项，保留已有 %d 项，已写入 %d 项，缺失或待处理 %d 项。", len(t.rows), kept, saved, len(retry.Paths))
 	if t.mode == "2" {
-		out.Message = fmt.Sprintf("离线检查 %d 项，已有外挂中文 %d 项，缺失或待核对 %d 项。", len(t.rows), kept, len(retry.Paths))
+		out.Message = fmt.Sprintf(subtitleLabel("离线检查 %d 项，已有外挂中文 %d 项，缺失或待核对 %d 项。"), len(t.rows), kept, len(retry.Paths))
 	}
 	if downloaded > 0 {
 		out.Message += fmt.Sprintf("已下载并回读 %d 项。", downloaded)
@@ -451,7 +451,7 @@ func (t *guiSubTask) finish() guiResult {
 	if t.mode == "1" || t.mode == "6" {
 		b, err := json.Marshal(retry)
 		if err == nil {
-			err = createOnly(filepath.Join(t.dir, "字幕待重试.json"), b)
+			err = createOnly(filepath.Join(t.dir, retryFile()), b)
 		}
 		if err != nil {
 			out.Message += "重试清单保存失败。" + err.Error()

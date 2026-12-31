@@ -10,6 +10,7 @@ import (
 	"io"
 	"io/fs"
 	"localmedia/internal/session"
+	"localmedia/locales"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -568,10 +569,10 @@ func writeCSV(dir, name string, data [][]string) error {
 		return e
 	}
 	w := csv.NewWriter(f)
-	for _, r := range data {
+	for j, r := range data {
 		a := make([]string, len(r))
 		for i, v := range r {
-			a[i] = csvProtect(v)
+			a[i] = csvProtect(locales.Cell(data[0], j, i, v))
 		}
 		if e = w.Write(a); e != nil {
 			return e
@@ -615,6 +616,7 @@ func WriteWorkbook(path string, names []string, sheets [][][]string, widths []in
 		}
 	}
 	for i, name := range names {
+		name = locales.Text(name)
 		n := i + 1
 		fmt.Fprintf(&types, `<Override PartName="/xl/worksheets/sheet%d.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`, n)
 		fmt.Fprintf(&rels, `<Relationship Id="rId%d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet%d.xml"/>`, n, n)
@@ -643,7 +645,7 @@ func WriteWorkbook(path string, names []string, sheets [][][]string, widths []in
 				fmt.Fprintf(&b, `<row r="%d">`, j+1)
 			}
 			for k, v := range r {
-				fmt.Fprintf(&b, `<c r="%c%d"%s t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>`, 'A'+k, j+1, style, xmlText(v))
+				fmt.Fprintf(&b, `<c r="%c%d"%s t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>`, 'A'+k, j+1, style, xmlText(locales.Cell(sheets[i][0], j, k, v)))
 			}
 			b.WriteString("</row>")
 		}
@@ -701,24 +703,24 @@ func output(dir string, r *Report) error {
 		return e
 	}
 	defer f.Close()
-	fmt.Fprint(f, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>影片查重报告 · 本地影音 LocalMedia</title><style>body{font:16px system-ui;background:#f2f5f8;color:#202f42;margin:32px}article{max-width:1200px;margin:auto}h1{color:#164d66}section{background:white;border-radius:12px;padding:20px;margin:16px 0}a{color:#116288}table{border-collapse:collapse;width:100%;font-size:13px;table-layout:auto}th,td{text-align:left;padding:8px;border-bottom:1px solid #d6e0e7;overflow-wrap:anywhere}th{background:#eaf4f8}summary{cursor:pointer;font-weight:700}input{padding:10px;min-width:240px}</style><article><h1>本地影音 LocalMedia · 影片查重 · 只读报告</h1>`)
-	fmt.Fprintf(f, "<p>扫描 %d 个目录、%d 个影片 · 重复编号 %d 组 · 跨目录编号 %d 组 · 待核对 %d 条 · 扫描异常 %d 条</p><p>排序依据：%s。仅是时间候选，不证明影片内容一致或实际下载先后。<strong>任何标为“必须人工核对”的整组记录不判断新旧；扫描异常时不得根据报告删除旧片。</strong></p>", len(r.Roots), len(r.All), r.GroupCount, r.BothCount, len(r.Review), len(r.Errors), html.EscapeString(r.ScopeName+r.Mode))
-	fmt.Fprint(f, "<p>扫描范围（标签不是物理盘）：<br>")
+	fmt.Fprint(f, strings.NewReplacer("本地影音 LocalMedia · 影片查重 · 只读报告", locales.Pick("本地影音 LocalMedia · 影片查重 · 只读报告", "LocalMedia · Duplicate movies · Read-only report"), "影片查重报告 · 本地影音 LocalMedia", locales.Pick("影片查重报告 · 本地影音 LocalMedia", "Duplicate report · LocalMedia")).Replace(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>影片查重报告 · 本地影音 LocalMedia</title><style>body{font:16px system-ui;background:#f2f5f8;color:#202f42;margin:32px}article{max-width:1200px;margin:auto}h1{color:#164d66}section{background:white;border-radius:12px;padding:20px;margin:16px 0}a{color:#116288}table{border-collapse:collapse;width:100%;font-size:13px;table-layout:auto}th,td{text-align:left;padding:8px;border-bottom:1px solid #d6e0e7;overflow-wrap:anywhere}th{background:#eaf4f8}summary{cursor:pointer;font-weight:700}input{padding:10px;min-width:240px}</style><article><h1>本地影音 LocalMedia · 影片查重 · 只读报告</h1>`))
+	fmt.Fprintf(f, locales.Pick("<p>扫描 %d 个目录、%d 个影片 · 重复编号 %d 组 · 跨目录编号 %d 组 · 待核对 %d 条 · 扫描异常 %d 条</p><p>排序依据：%s。仅是时间候选，不证明影片内容一致或实际下载先后。<strong>任何标为“必须人工核对”的整组记录不判断新旧；扫描异常时不得根据报告删除旧片。</strong></p>", "<p>%d folders, %d movies · %d duplicate groups · %d cross-folder groups · %d to review · %d scan issues</p><p>Sort order: %s. Dates do not prove identical content or download order. <strong>Review flagged groups manually. Never delete files based on an incomplete scan.</strong></p>"), len(r.Roots), len(r.All), r.GroupCount, r.BothCount, len(r.Review), len(r.Errors), html.EscapeString(r.ScopeName+r.Mode))
+	fmt.Fprint(f, locales.Pick("<p>扫描范围（标签不是物理盘）：<br>", "<p>Scan roots (labels refer to folders, not physical disks)<br>"))
 	for i, root := range r.Roots {
 		fmt.Fprintf(f, "%s：%s<br>", siteLabel(i), html.EscapeString(root))
 	}
-	fmt.Fprint(f, "</p><p><a href='影片查重报告.xlsx'>下载 Excel 工作簿</a>　输入编号或名称筛选下方各表。</p><input id='q' placeholder='搜索编号、路径等' oninput='filter()'>")
+	fmt.Fprint(f, locales.Pick("</p><p><a href='影片查重报告.xlsx'>下载 Excel 工作簿</a>　输入编号或名称筛选下方各表。</p><input id='q' placeholder='搜索编号、路径等' oninput='filter()'>", "</p><p><a href='影片查重报告.xlsx'>Download Excel workbook</a> · Filter by ID or name.</p><input id='q' placeholder='Search ID or path' oninput='filter()'>"))
 
 	for i, n := range names {
-		fmt.Fprintf(f, "<section><details %s><summary>%s（%d） · <a href='%s.csv'>CSV</a></summary><table><thead><tr>", map[bool]string{true: "open"}[i == 0], n, len(sheets[i])-1, n)
+		fmt.Fprintf(f, "<section><details %s><summary>%s（%d） · <a href='%s.csv'>CSV</a></summary><table><thead><tr>", map[bool]string{true: "open"}[i == 0], locales.Text(n), len(sheets[i])-1, n)
 		for _, x := range sheets[i][0] {
-			fmt.Fprintf(f, "<th>%s</th>", html.EscapeString(x))
+			fmt.Fprintf(f, "<th>%s</th>", html.EscapeString(locales.Text(x)))
 		}
 		fmt.Fprint(f, "</tr></thead><tbody>")
 		for _, row := range sheets[i][1:] {
 			fmt.Fprint(f, "<tr>")
-			for _, x := range row {
-				fmt.Fprintf(f, "<td>%s</td>", html.EscapeString(x))
+			for k, x := range row {
+				fmt.Fprintf(f, "<td>%s</td>", html.EscapeString(locales.Cell(sheets[i][0], 1, k, x)))
 			}
 			fmt.Fprint(f, "</tr>")
 		}

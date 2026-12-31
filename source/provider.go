@@ -10,8 +10,8 @@ import (
 	"image/color"
 	"image/jpeg"
 	"io"
-	"math"
 	"localmedia/dedup"
+	"math"
 
 	"os"
 	"path/filepath"
@@ -21,8 +21,13 @@ import (
 )
 
 type Metadata struct {
-	ID, Original, Studio, Date, Page, ExtraPage string
-	Actors                                      []string
+	Directors, Genres, Tags                                            []string   `json:",omitempty"`
+	Names                                                              []namePair `json:",omitempty"`
+	EnglishStudio                                                      string     `json:",omitempty"`
+	EnglishTitle, ChineseTitle, JapanesePlot, EnglishPlot, ChinesePlot string
+	Plot                                                               string `json:"-"`
+	ID, Original, Studio, Date, Page, ExtraPage                        string
+	Actors                                                             []string
 }
 type Maker struct{ host, studio string }
 
@@ -127,6 +132,10 @@ func parseMaker(id, s string) (Metadata, error) {
 		return Metadata{}, e
 	}
 	m.Date = t.Format("2006-01-02")
+	// Only use an explicitly identified synopsis on the verified product page.
+	if plot := safePlot(part(s, `<(?:p|div|section)\b[^>]*\bitemprop=["']description["'][^>]*>(.*?)</(?:p|div|section)>`)); hasKana(plot) && plot != m.Original {
+		m.JapanesePlot = plot
+	}
 	return m, nil
 }
 func digest(d []byte) string { h := sha256.Sum256(d); return hex.EncodeToString(h[:]) }

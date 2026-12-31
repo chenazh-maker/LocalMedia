@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"image/jpeg"
 	"localmedia/dedup"
+	"localmedia/locales"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,6 +18,7 @@ type mediaTask struct {
 	base                                      string
 	lib                                       *Library
 	refresh, text, art, force, backup, manual bool
+	languageMode                              string
 	rows                                      []mediaTarget
 	index                                     map[string]int
 }
@@ -36,11 +38,54 @@ func guiMedia(q guiRequest, entries []guiEntry, base string) (*guiPlan, error) {
 	if !ok {
 		return nil, fmt.Errorf("请选择资料、封面或两者")
 	}
+	localized := q.Text == "convert" || q.Text == "gaps"
+	var fields fieldSelection
+	if q.TargetLang != "" || q.NFOFields != nil {
+		if q.Text != "convert" || q.Op != "refresh" || q.Mode != "nfo" || q.NoBackup || (q.TargetLang != "zh" && q.TargetLang != "en") || len(q.NFOFields) == 0 {
+			return nil, fmt.Errorf("请选择目标语言和转换字段")
+		}
+		fields = fieldSelection{}
+		for _, field := range q.NFOFields {
+			switch field {
+			case "title", "plot", "actor", "director", "studio", "genre", "tag":
+			default:
+				return nil, fmt.Errorf("无效的转换字段")
+			}
+			if fields[field] {
+				return nil, fmt.Errorf("重复的转换字段")
+			}
+			fields[field] = true
+		}
+		// The desktop worker is serial. Freeze target-dependent values in the preview
+		// and restore session preferences before returning to the queue.
+		previous := languages.Meta
+		languages.Meta = q.TargetLang
+		defer func() { languages.Meta = previous }()
+		if !fields["title"] && !fields["plot"] {
+			q.Translate = false
+		}
+	}
+	if localized && (q.Op != "refresh" || q.Mode != "nfo" || q.NoBackup || q.Text == "convert" && metaLanguage() == "original") {
+		return nil, fmt.Errorf("资料语言操作仅处理已有 NFO，必须备份")
+	}
+	if metaLanguage() == "original" {
+		q.Translate = false
+		if q.Text == "translate" || q.Text == "sync" {
+			q.Text = "keep"
+		}
+	}
+	syncTitle := q.Op == "refresh" && q.Mode != "art" && q.Text == "sync"
+	if syncTitle && q.NoBackup {
+		return nil, fmt.Errorf("同步片名必须备份原件")
+	}
 	t := &mediaTask{base: base, refresh: q.Op == "refresh", text: q.Mode != "art", art: q.Mode != "nfo",
 		force: q.Force, backup: !q.NoBackup, manual: q.Manual, index: map[string]int{}}
+	if localized {
+		t.languageMode = q.Text
+	}
 	if t.refresh {
 		mode = "13"
-		if t.text && q.Text != "" && q.Text != "keep" && q.Text != "reset" && q.Text != "translate" {
+		if t.text && !localized && !syncTitle && q.Text != "" && q.Text != "keep" && q.Text != "reset" && q.Text != "translate" {
 			return nil, fmt.Errorf("未知的片名更新方式")
 		}
 	}
@@ -50,9 +95,9 @@ func guiMedia(q guiRequest, entries []guiEntry, base string) (*guiPlan, error) {
 	l := library(filepath.Join(base, "缓存"), !q.Online)
 	t.lib = l
 	l.mode = mode
-	l.fresh = t.refresh && q.Online
+	l.fresh = t.refresh && q.Online && !localized
 	l.sessionDB = q.Online && sessionEnabled(base)
-	l.translate = q.Online && t.text && ((!t.refresh && q.Translate) || (t.refresh && q.Text == "translate"))
+	l.translate = q.Online && t.text && (((!t.refresh || localized || syncTitle) && q.Translate) || (t.refresh && q.Text == "translate"))
 	l.engine = q.Engine
 	if l.engine == "" {
 		l.engine = translationMode(base)
@@ -62,9 +107,12 @@ func guiMedia(q guiRequest, entries []guiEntry, base string) (*guiPlan, error) {
 	}
 	defer l.closeGoogle()
 	var titles map[string]string
-	if t.text && (!t.refresh || q.Text == "reset") {
+	if t.text && (!t.refresh || localized || syncTitle || q.Text == "reset") && fields.includes("title") {
 		var err error
 		titles, err = titleMap(base)
+		if metaLanguage() == "original" {
+			titles = nil
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -90,7 +138,11 @@ func guiMedia(q guiRequest, entries []guiEntry, base string) (*guiPlan, error) {
 			p.Item = prepare(l, v, mode, titles)
 			if t.refresh && !p.Blocked {
 				if t.text {
-					p.planNFO(l, q.Text == "reset", q.Text == "translate")
+					if localized {
+						p.planLanguage(l, q.Text == "gaps", fields)
+					} else {
+						p.planRefresh(l, q.Text == "reset", q.Text == "translate", syncTitle)
+					}
 				}
 				if t.art {
 					p.planArt(l)
@@ -190,6 +242,10 @@ func (t *mediaTask) initRow(m *mediaTarget) {
 		return
 	}
 	r.Old = p.CurrentTitle
+	if t.refresh && t.text {
+		r.Title = p.CurrentTitle
+		r.TitleNotice = p.titleNotice
+	}
 	r.Original = p.Info.Original
 	r.Editable = !t.refresh && len(p.NFOData) > 0
 	if len(p.NFOData) > 0 {
@@ -200,6 +256,7 @@ func (t *mediaTask) initRow(m *mediaTarget) {
 			p.note("原名或 XML 未通过检查")
 		} else {
 			r.Title = n.Title
+			r.Plot = n.Plot
 			if r.Editable {
 				_, r.Title = splitNumber(p.ID, r.Title)
 			}
@@ -345,6 +402,24 @@ func (t *mediaTask) render(m *mediaTarget, r *guiRow) (*changePlan, error) {
 			return nil, err
 		}
 	}
+	if len(p.NFOData) > 0 {
+		var original Movie
+		if t.refresh {
+			raw, err := readSmall(p.Old.NFO, nfoLimit)
+			if err != nil || digest(raw) != p.OldNFOHash {
+				return nil, fmt.Errorf("旧 NFO 已变，跳过")
+			}
+			original, err = infoFrom(raw)
+			if err != nil {
+				return nil, err
+			}
+		}
+		next, err := infoFrom(p.NFOData)
+		if err != nil {
+			return nil, err
+		}
+		r.NFOChanges = changesBetween(original, next)
+	}
 	var actions, targets, notes, why []string
 	if t.text {
 		switch {
@@ -429,6 +504,9 @@ func (t *mediaTask) render(m *mediaTarget, r *guiRow) (*changePlan, error) {
 	if len(actions) == 0 && p.Note != "" && !r.Can {
 		why = append(why, summaryReason(p.Note))
 	}
+	if r.TitleNotice != "" {
+		why = append([]string{r.TitleNotice}, why...)
+	}
 	r.Reason = strings.Join(why, " · ")
 	r.Target = strings.Join(targets, "\n")
 	r.Detail = strings.Join(notes, " · ")
@@ -493,7 +571,22 @@ func (t *mediaTask) preview(prev []guiRow, changes *guiRequest) (*guiPlan, error
 			action += "，已允许封面降级"
 		}
 	}
+	if t.languageMode == "convert" {
+		v.Confirm = "备份并转换资料语言"
+		action = "仅转换 NFO 资料语言，原名和日期不变"
+	}
+	if t.languageMode == "gaps" {
+		v.Confirm = "备份并补充缺失字段"
+		action = "仅补充缺失字段，不替换已有内容"
+	}
 	v.Message = fmt.Sprintf("%s。预览时勾选的变更为 %d 份 NFO、%d 张封面。缓存命中 %d 次，联网 %d 次。", action, nfo, art, t.lib.hits, t.lib.requests)
+	if locales.English() && t.languageMode != "" {
+		label := "Convert metadata language"
+		if t.languageMode == "gaps" {
+			label = "Fill missing NFO fields only"
+		}
+		v.Message = fmt.Sprintf("%s · %d NFO · Cache hits %d · Online requests %d. Originals will be backed up.", label, nfo, t.lib.hits, t.lib.requests)
+	}
 	rows := append([]guiRow(nil), v.Rows...)
 	out := &guiPlan{View: v}
 	out.Revise = func(q guiRequest) (*guiPlan, error) { return t.preview(rows, &q) }
@@ -656,8 +749,14 @@ func (t *mediaTask) submit(rows []guiRow, plans []*changePlan, keys map[string]b
 		done++
 		r.State = "已写入并回读"
 		r.Reason = strings.TrimSpace(p.result)
+		if r.TitleNotice != "" {
+			r.Reason = strings.TrimSpace(r.TitleNotice + " · " + r.Reason)
+		}
 	}
 	out.Message = fmt.Sprintf("完成 %d 项，异常 %d 项，未执行 %d 项。已核验 %d 份 NFO、%d 张封面。", done, failed, len(batch)-done-failed, nfos, arts)
+	if locales.English() && t.languageMode != "" {
+		out.Message = fmt.Sprintf("Completed %d · Issues %d · Not processed %d · Verified NFO files %d", done, failed, len(batch)-done-failed, nfos)
+	}
 	if len(batch) > done+failed {
 		out.Message += "已停止后续写入，请先核对本轮记录。"
 	}

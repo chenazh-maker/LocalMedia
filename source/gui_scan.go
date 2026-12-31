@@ -44,8 +44,9 @@ func (s *guiSession) inspectRows(root string, st os.FileInfo, rep *dedup.Report,
 	}
 	type group struct{ n, has, bad int }
 	subs := map[string]*group{}
+	englishSubs := map[string]*group{}
 	if len(rep.All) > 0 {
-		guiProgress(0, 0, "核对外挂中文字幕…")
+		guiProgress(0, 0, "核对中英文外挂字幕…")
 		subrows, er := subRowsForReport(rep)
 		if er != nil {
 			return r, er
@@ -58,32 +59,44 @@ func (s *guiSession) inspectRows(root string, st os.FileInfo, rep *dedup.Report,
 			if skip[sr.Video] || skip[filepath.Dir(sr.Video)] {
 				continue
 			}
-			sr.inspect(false)
-			one := &group{n: 1}
-			if sr.State == "已有字幕" {
-				one.has = 1
-			}
-			if sr.ExistingIssue != "" || sr.State != "已有字幕" && sr.State != "缺失" {
-				one.bad = 1
-			}
-			subs[sr.Video] = one
-			k := filepath.Dir(sr.Video)
-			g := subs[k]
-			if g == nil {
-				g = &group{}
-				subs[k] = g
-			}
-			g.n++
-			if sr.ExistingIssue != "" {
-				g.bad++
-				continue
-			}
-			switch sr.State {
-			case "已有字幕":
-				g.has++
-			case "缺失":
-			default:
-				g.bad++
+			// Share directory entries, read-only checks and file bytes only for this pair.
+			snapshot := &sideSnapshot{raw: map[string][]byte{}}
+			for _, lang := range []string{"zh", "en"} {
+				oneRow := *sr
+				oneRow.lang = lang
+				oneRow.snapshot = snapshot
+				sr := &oneRow
+				index := subs
+				if lang == "en" {
+					index = englishSubs
+				}
+				sr.inspect(false)
+				one := &group{n: 1}
+				if sr.State == "已有字幕" {
+					one.has = 1
+				}
+				if sr.ExistingIssue != "" || sr.State != "已有字幕" && sr.State != "缺失" {
+					one.bad = 1
+				}
+				index[sr.Video] = one
+				k := filepath.Dir(sr.Video)
+				g := index[k]
+				if g == nil {
+					g = &group{}
+					index[k] = g
+				}
+				g.n++
+				if sr.ExistingIssue != "" {
+					g.bad++
+					continue
+				}
+				switch sr.State {
+				case "已有字幕":
+					g.has++
+				case "缺失":
+				default:
+					g.bad++
+				}
 			}
 		}
 	}
@@ -143,17 +156,24 @@ func (s *guiSession) inspectRows(root string, st os.FileInfo, rep *dedup.Report,
 		if v.PartProof != "" {
 			subkey = filepath.Dir(v.Path)
 		}
-		if g := subs[subkey]; g != nil {
-			if g.bad != 0 {
-				row.Sub = "待核对"
-			} else if g.has == g.n {
-				row.Sub = "已有中文"
-			} else if g.has == 0 {
-				row.Sub = "缺中文"
-			} else {
-				row.Sub = fmt.Sprintf("缺中文 %d 段", g.n-g.has)
+		stateFor := func(g *group, language string) string {
+			if g == nil {
+				return "未知"
 			}
+			if g.bad != 0 {
+				return "待核对"
+			}
+			if g.has == g.n {
+				return "已有" + language
+			}
+			if g.has == 0 {
+				return "缺" + language
+			}
+			return fmt.Sprintf("缺%s %d 段", language, g.n-g.has)
 		}
+		row.SubZH = stateFor(subs[subkey], "中文")
+		row.SubEN = stateFor(englishSubs[subkey], "英文")
+		projectSub(&row)
 		if len(v.CandidateIDs) > 1 {
 			row.Detail += " · 候选 " + strings.Join(v.CandidateIDs, " / ")
 		}
@@ -177,11 +197,13 @@ func (s *guiSession) inspectRows(root string, st os.FileInfo, rep *dedup.Report,
 						row.Original = t.original
 						var film Movie
 						if xml.Unmarshal(t.raw, &film) == nil {
+							row.Plot = film.Plot
+							row.Gaps = missingInfo(film, v.ID)
 							var a []string
 							for _, ac := range film.Actors {
 								a = append(a, ac.Name)
 							}
-							row.Detail = strings.TrimSpace(strings.Join([]string{film.Premiered, film.Studio, strings.Join(a, "、"), row.Detail}, "  "))
+							row.Detail = strings.TrimSpace(strings.Join([]string{film.Premiered, film.Studio, strings.Join(a, "、"), strings.Join(film.Directors, "、"), strings.Join(film.Genres, "、"), strings.Join(film.Tags, "、"), row.Detail}, "  "))
 						}
 					} else {
 						row.Action = "异常"
@@ -300,6 +322,9 @@ func guiTitles(q guiRequest, entries []guiEntry, base string) (*guiPlan, error) 
 		return nil, e
 	}
 	local := q.Mode == "local"
+	if q.Mode == "translate" && metaLanguage() == "original" {
+		return nil, fmt.Errorf("已选保留原文，未翻译")
+	}
 	lib := library(filepath.Join(base, "缓存"), !q.Online)
 	defer lib.closeGoogle()
 	lib.engine = q.Engine
@@ -337,7 +362,7 @@ func guiTitles(q guiRequest, entries []guiEntry, base string) (*guiPlan, error) 
 			}
 			value := strings.TrimSpace(q.Edits[en.Key])
 			if local {
-				row.Target = "本机中文片名表"
+				row.Target = "本机片名表"
 				row.Old = names[v.ID]
 			}
 			switch q.Mode {
@@ -443,7 +468,7 @@ func guiTitles(q guiRequest, entries []guiEntry, base string) (*guiPlan, error) 
 			targets = append(targets, a)
 		}
 		if local {
-			if raw, er := readSmall(filepath.Join(base, "中文片名.txt"), 4<<20); er == nil && len(raw) > 0 {
+			if raw, er := readSmall(filepath.Join(base, titleFile()), 4<<20); er == nil && len(raw) > 0 {
 				if e = createOnly(filepath.Join(dir, "原始片名表.txt"), raw); e != nil {
 					return r, e
 				}

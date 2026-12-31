@@ -92,6 +92,7 @@ func guiThumbnail(key string, large bool) (guiResult, error) {
 }
 
 type guiSession struct {
+	languageReady          bool
 	allowSession           bool
 	bin, base, root, token string
 	entries                []guiEntry
@@ -239,7 +240,7 @@ func (s *guiSession) settings() (guiResult, error) {
 	if st, er := os.Lstat(filepath.Join(s.bin, "体验模式.txt")); er == nil && dedup.NormalFile(st) {
 		demo = filepath.Join(filepath.Dir(s.bin), "体验影片")
 	}
-	return guiResult{Kind: "settings", Data: map[string]any{"Look": s.look(), "Network": network, "Duration": s.flag("读取时长.txt"), "SessionOnly": s.flag("仅会话.txt"), "Engine": translationMode(s.base), "Login": loginStatus(s.base), "Cache": fmt.Sprintf("%d 个文件 · %d 张 JPEG · %.1f MB", count, pics, float64(size)/(1<<20)), "Base": s.base, "Demo": demo}}, nil
+	return guiResult{Kind: "settings", Data: map[string]any{"NFO": nfoPrefs, "Terms": termRows, "Languages": languages, "SystemUI": systemLanguage(), "UI": uiLanguage(), "Meta": metaLanguage(), "Subs": subLanguage(), "Look": s.look(), "Network": network, "Duration": s.flag("读取时长.txt"), "SessionOnly": s.flag("仅会话.txt"), "Engine": translationMode(s.base), "Login": loginStatus(s.base), "Cache": fmt.Sprintf("%d 个文件 · %d 张 JPEG · %.1f MB", count, pics, float64(size)/(1<<20)), "Base": s.base, "Demo": demo}}, nil
 }
 func (s *guiSession) records() (guiResult, error) {
 	r := guiResult{Kind: "records"}
@@ -314,7 +315,13 @@ func (s *guiSession) dispatch(q guiRequest) (guiResult, error) {
 	if !subPlain(s.base) || !dedup.PlainDir(filepath.Join(s.base, "记录")) || !dedup.PlainDir(filepath.Join(s.base, "缓存")) {
 		return r, fmt.Errorf("本机资料目录异常")
 	}
+	if !s.languageReady {
+		loadLanguages(s.base)
+		s.languageReady = true
+	}
 	switch q.Op {
+	case "languages":
+		return s.changeLanguages(q.Languages, q.NFO)
 	case "look":
 		if !validLook(q.Value) {
 			return r, fmt.Errorf("未知外观选项")
@@ -611,7 +618,7 @@ func (s *guiSession) dictionary(q guiRequest) (guiResult, error) {
 		if buf.Len() > 4<<20 || len(q.Edits) == 0 {
 			return guiResult{}, fmt.Errorf("无有效修改或超出本机表上限")
 		}
-		p := filepath.Join(s.base, "中文片名.txt")
+		p := filepath.Join(s.base, titleFile())
 		if raw, er := readSmall(p, 4<<20); er == nil {
 			d, err := newReport(filepath.Join(s.base, "记录"))
 			if err != nil {

@@ -14,6 +14,7 @@ $arguments = @(
     "/reference:$dll\Microsoft.Web.WebView2.Core.dll",
     "/reference:$dll\Microsoft.Web.WebView2.WinForms.dll",
     "/resource:$PagePath,LocalMedia.index.html",
+    "/resource:$PSScriptRoot\source\locales\en-US.json,LocalMedia.en.json",
     "/win32icon:$IconPath", "/out:$OutputPath",
     (Join-Path $PSScriptRoot 'ui\Desktop.cs')
 )

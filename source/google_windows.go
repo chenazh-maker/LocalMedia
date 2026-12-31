@@ -90,12 +90,15 @@ func (l *Library) googlePage(original string) (string, error) {
 
 func cachedTranslation(file, key, original string) string {
 	var tc translatedTitle
-	if d, e := readSmall(file, 16384); e == nil && json.Unmarshal(d, &tc) == nil && tc.OriginalHash == key && goodChinese(tc.Chinese, original) {
+	if d, e := readSmall(file, 16384); e == nil && json.Unmarshal(d, &tc) == nil && tc.OriginalHash == key && goodTranslation(tc.Chinese, original) {
 		return tc.Chinese
 	}
 	return ""
 }
 func (l *Library) translateOriginal(m Metadata) (string, string) {
+	if metaLanguage() == "original" {
+		return "", "保留原名"
+	}
 	original := strings.TrimSpace(m.Original)
 	if original == "" || !utf8.ValidString(original) || len(original) > 3000 {
 		return "", "原题异常，保留原名"
@@ -106,8 +109,8 @@ func (l *Library) translateOriginal(m Metadata) (string, string) {
 		l.engine = mode
 	}
 	online := !l.offline && l.translate
-	gFile := filepath.Join(l.dir, "zh-google-"+m.ID+".json")
-	gKey := digest([]byte("google|ja|zh-CN\n" + original))
+	gFile := filepath.Join(l.dir, metaLanguage()+"-google-"+m.ID+".json")
+	gKey := digest([]byte("google|ja|" + targetCode() + "\n" + original))
 	if mode != "2" {
 		if val := cachedTranslation(gFile, gKey, original); val != "" {
 			l.hits++
@@ -136,7 +139,7 @@ func (l *Library) translateOriginal(m Metadata) (string, string) {
 			reason = "谷歌翻译 · " + err.Error() + "，本轮暂停该来源"
 			l.blocked[googleHost] = true
 			l.googlePause = reason
-		} else if goodChinese(value, original) {
+		} else if goodTranslation(value, original) {
 			d, _ := json.MarshalIndent(translatedTitle{gKey, value}, "", "  ")
 			reason = "自动翻译 · 谷歌网页版"
 			if saveCache(gFile, d) != nil {
@@ -145,7 +148,7 @@ func (l *Library) translateOriginal(m Metadata) (string, string) {
 			l.logStep(googleHost, reason)
 			return value, reason
 		} else {
-			reason = "谷歌译文未通过中文检查"
+			reason = "谷歌译文未通过目标语言检查"
 		}
 		l.logStep(googleHost, reason)
 	}
