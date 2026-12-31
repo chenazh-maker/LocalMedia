@@ -1,3 +1,44 @@
+LocalMedia 0.1.6  |  Windows x64 portable
+English first. 简体中文说明见下方。
+
+English quick start · 0.1.6
+Extract the entire folder to a writable, fixed local drive outside sync folders. Launch LocalMedia.exe on Windows x64 with .NET Framework 4.8 and Edge WebView2 Runtime. The app is unsigned.
+Go to Settings → Language & region and choose Apply languages. To switch from Chinese, open 设置中心, change 软件界面语言 to English and select 保存语言. Metadata and subtitle languages can each follow the interface or use a separate preference. Keep originals disables machine translation.
+Try a copy of a media folder first. This version matches Japanese movies by catalog ID. Scanning leaves your media unchanged. Review candidates and destinations before committing. A confirmed operation can write files or move selected videos.
+To translate only a Japanese display title, set Metadata to English and use Custom titles → Translate. The original Japanese title is retained. Google Translate, MyMemory and fallback use the selected metadata language. A failed translation leaves an existing title untouched.
+For existing NFO files, open Metadata & covers → Convert metadata. Choose Chinese or English for this task, select movies and fields, then preview changes. The language filter estimates language from titles and descriptions. Check the results. For titles alone, select only Display title. Saving requires a backup and preserves original titles, dates, IDs and covers.
+Fill missing adds missing files only. To complete an existing NFO without replacing filled fields, use Metadata & covers → Fill gaps → Fill missing fields only. Bulk upgrade still follows your metadata language.
+Open Advanced language settings to view the 49-entry glossary. Personal names and studios require a matching source, never machine translation. Unmatched tags stay unchanged.
+
+New subtitles use .en.srt or .zh-CN.srt. Check uncertain matches manually. Timing estimates do not verify audio sync. Existing plots and covers are kept when filling gaps.
+Online tasks ask first by default. Translation services may receive titles and available synopses. Video duration reading is off by default. Keep local history, reports and backups private.
+
+Daily use
+
+• Choose Media Library to scan a local folder, a removable drive, a mapped drive or a NAS share. A network share still requires network access in Offline only mode. Scanning is read-only for your media.
+• In Files → Find duplicates, browse to a parent folder for a recursive check, add other roots for a cross-drive comparison or paste a path. A possible match by catalog number is not a byte comparison. Review results separately. No videos are deleted.
+• Organize folders works on the immediate contents of the selected folder. Review the proposed destinations and select eligible items. Moves require explicit confirmation, preserve filenames and skip conflicts or unsupported attachments.
+• Open Review for ambiguous file names. Check the candidates and file ownership or type an ID. Batch confirmation applies only to eligible single candidates. Ignoring an item affects the current review. Local confirmations live in 本机资料/确认番号.json. Moving a file or changing its attributes can invalidate the confirmation. Revoking a confirmation does not undo past writes.
+• For several movies in one folder, consider organizing them first. After you verify separate titles, per-video .nfo and -poster.jpg files can coexist with shared movie.nfo and poster.jpg files. Review file counts and player compatibility. Manual ID approval never overrides collision, multipart or ownership checks.
+• Fill missing uses checked rows or, when none are checked, all eligible rows in the current filter. The Select all checkbox selects matches across all filtered pages. Verify the item count, then review and confirm each group separately. The app checks selected files and related folders, including multipart siblings. Rescan after wider changes.
+• For metadata and covers, choose NFO, artwork or both. Filling missing files preserves current covers. A new NFO needs a reliable original title. Bulk upgrade can update existing files. Compare artwork before replacing it. Lower-resolution choices and disabling optional backups require explicit action.
+• Bulk upgrade follows your metadata language by default. Select Keep display title to protect a custom title. Title synchronization requires a backup and keeps the current title if a reliable translation is unavailable. Choosing Original disables machine translation for that preference.
+• Custom titles accepts edits and pasted Excel rows. Saving locally updates the local title list. Applying a display title to an existing NFO backs it up and edits only the title. Save or export drafts before changing metadata language, rescanning or exiting.
+• External subtitles can be checked offline, matched from separate SRT, ASS, SSA and ZIP files, or searched online by catalog ID. Compare candidate lines at the same timestamps. Review single-file replacements after an offline check. Failed searches can be retried.
+• Optional duration checks read container headers for MP4, M4V, MOV, MKV, WebM and AVI. They neither extract audio nor decode video. A missing header or read limit may leave the duration unknown. Reading a remote file can generate network traffic.
+• Minimize the progress panel to continue working. Tasks lets you reopen progress and pending previews, stop current work or remove queued items. A pending write pauses the queue. Exiting clears queued work. Return to the same list after a task. Rescan after moves or failed verification.
+• Folder history stores read-only snapshots by volume and directory. The first scan establishes a baseline. New paths count as new items, including some renamed or moved files. Repeat scans list files and reuse unchanged records. Hold Shift while scanning to force a recheck. Disabling index access keeps old records.
+• Themes offers Mint Air, Aurora Glass, Pop Stickers, Cream Pudding and Film Room. Choose normal or compact spacing. Cancel restores the previous appearance.
+• Settings controls network permission, translation services, sign-in, indexing, duration checks and filename tests. Session permission expires on exit. Always allow persists. Offline only disables online lookups and prompts. If translation fallback is enabled, two services may receive the same text.
+• Activity and exports may contain real paths and titles. Keep local records private. A privacy mask changes only what is displayed. Do not share media, credentials or full logs when reporting a problem.
+
+Important
+
+This build focuses on Japanese movie catalog IDs, including JAV. Some optional sources may contain adult material. Use only media you have permission to manage. Check provider terms. Keep independent backups. A stopped or failed batch can leave completed changes in place. There is no automatic rollback for the whole batch. Use a fresh writable directory for upgrades and retain earlier backups.
+See PRIVACY.md, THIRD_PARTY.md and LICENSE in this folder.
+
+─────────────────────────────────────
+
 本地影音 LocalMedia 0.1.6　｜　Windows x64 便携版
 轻量化、本地优先的专业影片管理工具
 
@@ -13,7 +54,6 @@
 
 批量升级片名
 选择「资料和封面」或「仅 NFO」时，默认片名跟随资料语言。已有目标语言的标题保留。需要保留其他自定义标题时请选择「保留显示标题」。没有可靠译名时，勾选「缺少译名时联网翻译日文原名和可用简介」可从日文原名直接翻译。预览对照后再确认，片名同步时强制备份。
-Bulk upgrade now matches display titles to your metadata language. Select Keep display title to protect other custom titles. Online translation is optional. Verify the proposed title before saving. Backups are required when syncing titles.
 
 NFO 双语资料
 1. 在「设置中心 → 语言与地区」选择资料语言，展开「NFO 资料语言高级设置」检查选项，再点「保存语言」。可查看内置多语言对照表。49 组词条按完整词匹配，未匹配项保留原文。
@@ -22,18 +62,6 @@ NFO 双语资料
 4. 进入「资料与封面 → 资料语言转换」，选择中文或英文。目标语言只用于转换任务，不改全局设置。可按标题和简介筛选疑似语言不匹配项，短标题、纯汉字日文和混合语言可能误判。勾选已有 NFO 的影片和需要转换的字段，点击「预览转换」。只改片名时只选「显示标题」。确认后先备份，再写入预览中的变更。保留原名、日期、编号和封面。原名冲突或结构不明时跳过。
 5. 「一键补齐」只补缺少的 NFO、封面和目标语言字幕文件。已有 NFO 如需补空缺字段，使用「资料与封面 → 补充缺失 → 只补缺失字段」，核对差异后备份并写入。联网翻译默认关闭。离线时使用本机资料和译文缓存。
 6. 解压到新目录后，程序不会自动迁移旧版本的缓存和设置。请保留旧目录中的备份。
-
-English quick start · 0.1.6
-Extract the entire folder to a writable, fixed local drive outside sync folders. Launch LocalMedia.exe on Windows x64 with .NET Framework 4.8 and Edge WebView2 Runtime. The app is unsigned.
-Go to Settings → Language & region and choose Apply languages. To switch from Chinese, open 设置中心, change 软件界面语言 to English and select 保存语言. Metadata and subtitle languages can each follow the interface or use a separate preference. Keep originals disables machine translation.
-Try a copy of a media folder first. This version matches Japanese movies by catalog ID. Scanning leaves your media unchanged. Review candidates and destinations before committing. A confirmed operation can write files or move selected videos.
-To translate only a Japanese display title, set Metadata to English and use Custom titles → Translate. The original Japanese title is retained. Google Translate, MyMemory and fallback use the selected metadata language. A failed translation leaves an existing title untouched.
-For existing NFO files, open Metadata & covers → Convert metadata. Choose Chinese or English for this task, select movies and fields, then preview changes. The language filter estimates language from titles and descriptions. Check the results. For titles alone, select only Display title. Saving requires a backup and preserves original titles, dates, IDs and covers.
-Fill missing adds missing files only. To complete an existing NFO without replacing filled fields, use Metadata & covers → Fill gaps → Fill missing fields only. Bulk upgrade still follows your metadata language.
-Open Advanced language settings to view the 49-entry glossary. Personal names and studios require a matching source, never machine translation. Unmatched tags stay unchanged.
-
-New subtitles use .en.srt or .zh-CN.srt. Check uncertain matches manually. Timing estimates do not verify audio sync. Existing plots and covers are kept when filling gaps.
-Online tasks ask first by default. Translation services may receive titles and available synopses. Video duration reading is off by default. Keep local history, reports and backups private.
 
 启动
 完整解压到本机固定磁盘的独立可写目录，避开同步盘、目录链接和媒体目录。

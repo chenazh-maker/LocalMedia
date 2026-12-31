@@ -1,159 +1,211 @@
+<a name="english" id="english"></a>
+
 <div align="center">
-  <img src="ui/brand.png" width="88" alt="LocalMedia 播放图标">
-  <h1>LocalMedia · 本地影音</h1>
-  <p><strong>简体中文</strong> · <a href="README.en.md" lang="en">English</a></p>
-  <p><strong>轻量化、本地优先的专业影片管理工具</strong></p>
-  <p>让每一部影片都有序可寻。</p>
-  <p><kbd>Windows x64</kbd>　<kbd>v0.1.6</kbd>　<kbd>绿色便携</kbd>　<kbd>免费使用</kbd>　<kbd>MIT 开源</kbd></p>
-  <p><strong><a href="#download">下载使用</a></strong> · <a href="#demo">操作演示</a> · <a href="#themes">皮肤</a> · <a href="#scope">适用范围</a> · <a href="#roadmap">路线图</a></p>
+  <img src="ui/brand.png" width="80" alt="LocalMedia">
+  <h1>LocalMedia</h1>
+  <p><strong>English</strong>　·　<a href="#chinese">简体中文 ↓</a></p>
+  <p><strong>A lightweight, local-first movie library manager for Windows</strong></p>
+  <p>Find missing artwork, compare subtitles and spot duplicates across drives.</p>
+  <p><kbd>Windows x64</kbd>　<kbd>v0.1.6</kbd>　<kbd>Portable</kbd>　<kbd>MIT</kbd></p>
+  <p><strong><a href="https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/LocalMedia-0.1.6-Windows-x64.zip">Download for Windows</a></strong>　·　<a href="#download">Setup</a>　·　<a href="#demo">Screenshots</a>　·　<a href="#scope">Supported media</a>　·　<a href="#faq">FAQ</a></p>
 </div>
 
-![薄荷空气主题下的影片工作台，五部样本影片按资料、封面和字幕状态排列](docs/images/workbench.png)
+![LocalMedia in English showing five movies, three missing NFO files and four missing English subtitle tracks](docs/images/workbench-en.png)
 
-*截图和演示使用早期中文界面，个别按钮位置有所调整。*
+LocalMedia puts titles, NFO metadata, cover quality and external subtitles in one searchable table. Use it with a local folder, removable disk, mapped drive or NAS share. No server setup or LocalMedia account is required.
 
-**0.1.6 新增中英文界面。** 在「设置中心 → 语言与地区」分别选择界面、资料和字幕语言。切换设置不会改写已有文件。[下载 Windows 版](#download) · [查看更新](CHANGELOG.md)
+<a name="scope" id="scope"></a>
 
-## LocalMedia 是什么？
-
-LocalMedia 把分散在硬盘里的影片整理成一张可以筛选、核对和编辑的清单。选一个目录，就能看到哪些影片缺资料、哪些封面可以升级、哪些字幕值得再对照一下。
-
-你可以在本机、移动硬盘、映射盘或 NAS 共享目录之间切换。无需部署服务器或单独配置数据库，解压后就能从本地扫描开始。识别范围见[当前版本说明](#scope)。
-
-## 适合谁用？
-
-- **个人影音收藏者**　想把片名、封面和字幕整理好，同时保留原有文件名和手工修改过的资料。
-- **多硬盘和 NAS 用户**　想知道这次接上的硬盘多了哪些影片，或检查一部影片是否已经备份到另一块盘。
-- **家庭媒体库维护者**　使用 Jellyfin、Emby 或 Plex，希望先在本地整理 NFO 资料文件、海报和外挂字幕。不同媒体库的命名与读取规则有差异，建议先用几部样片验证。
-- **注重隐私的用户**　希望先离线盘点自己的收藏，需要查询外部资料时再决定是否联网。
-
-<a name="demo" id="demo"></a>
-
-## 为什么选择 LocalMedia？
-
-### 366 部影片里，只有 1 部缺封面
-
-在工作台点击「缺封面」，列表就只显示需要补图的那一部。再点「一键补齐」，核对范围后选择「准备任务」。预览中只有这一部影片，准备写入一份 NFO 和一张封面。**在你确认写入之前，影片目录保持原样。**
-
-![操作演示，筛选缺封面，核对一个目标，打开待确认的写入预览](docs/images/one-click.gif)
-
-*演示使用虚构文件、示例封面和本地缓存。橙框标出下一步操作，路径已替换为示例。*
-
-| 你可能遇到的情况 | LocalMedia 怎么处理 |
-| --- | --- |
-| 已经扫过全盘，只想处理几个缺项 | 优先核验目标文件和相关目录。混放或分段时会检查关联文件，整盘内容变化后可主动重扫。 |
-| 有些封面是自己挑的 | 补缺默认保留已有封面。想换图时，再进入升级预览对比候选。 |
-| 20 部片里刚改好 1 部 | 返回原清单，保留筛选和滚动位置，继续处理剩余项目。 |
-| 冷备份硬盘没接上 | 从目录历史打开上次的只读清单。接回硬盘重新扫描后再做修改。 |
-| 想知道程序会动哪些文件 | 检查预览里的文件和操作。正式写入前再次核验，遇到冲突或归属不清的项目先停下来核对。 |
-
-## 核心功能
-
-| 入口 | 可以做什么 |
-| --- | --- |
-| 影片工作台 | 扫描目录，按本次新增、缺资料、缺封面、缺字幕或待核对筛选。 |
-| 一键补齐 | 只补缺失的文件，按组预览并确认。缺少可靠原名时不新建简版 NFO。 |
-| 资料与封面 | 分开处理补缺与批量升级，比较已有图片和候选图，手动保留或替换。 |
-| 资料语言转换 | 在「资料与封面」中选择中文或英文，对已有 NFO 按字段预览、备份并转换。只改片名时只选「显示标题」。[查看术语对照表](source/locales/nfo-terms.json) |
-| 片名自定义 | 直接编辑表格或从 Excel 粘贴多行。仅改显示标题时保留已有 NFO 的其他字段。 |
-| 中文或英文字幕 | 检查本地外挂字幕、匹配其他目录、搜索候选、并排试读和备份替换。 |
-| 文件管理 | 递归检查单个总目录或跨盘查重。分文件夹可全选可整理项，核对来源和目标后才移动。 |
-| 目录历史与本地索引 | 复用未变化的扫描记录，区分本次新增，查看不同硬盘的历史清单。 |
-| 任务中心与处理记录 | 收起进度窗口、排队处理、回到待确认的预览，查看报告和备份。工作台支持导出 Excel。 |
-
-### 封面并排选，字幕逐句看
-
-| 保留原图或选择新封面 | 对照同一时间的两份译文 |
-| :---: | :---: |
-| [![封面选择窗口，左侧原图与三张候选图并排](docs/images/covers.png)](docs/images/covers.png) | [![字幕试读演示，从片头跳到中段对比两份译文](docs/images/subtitles.gif)](docs/images/subtitles.gif) |
-
-点击图片可放大。字幕试读按时间排列文本，方便自己判断翻译质量。可选的容器时长检查默认关闭，启用后仅用时长与字幕结束时间作参考，不提取音轨或解码画面，也不能据此确认音画同步。
-
-<details>
-<summary><strong>查看片名自定义的写入预览</strong></summary>
-
-只想改显示标题时，先比较旧标题与新标题。确认后更新已有 NFO 的标题字段，视频文件名保持不变。
-
-![片名自定义，预览一条已修改的标题](docs/images/title-preview.png)
-
-</details>
-
-<a name="themes" id="themes"></a>
-
-## 五套内置皮肤
-
-默认使用 **薄荷空气**。从右上角的「皮肤中心」预览配色，选择标准或紧凑列表，满意后再保存。所有皮肤都可离线使用。
-
-| 薄荷空气 · 默认 | 极光玻璃 |
-| :---: | :---: |
-| [![薄荷空气](docs/images/workbench.png)](docs/images/workbench.png) | [![极光玻璃](docs/images/aurora.png)](docs/images/aurora.png) |
-| **撞色贴纸** | **奶油布丁** |
-| [![撞色贴纸](docs/images/pop.png)](docs/images/pop.png) | [![奶油布丁](docs/images/cute.png)](docs/images/cute.png) |
-| **胶片放映室** | **皮肤中心** |
-| [![胶片放映室](docs/images/film.png)](docs/images/film.png) | [![皮肤中心与列表间距选项](docs/images/themes.png)](docs/images/themes.png) |
+**What 0.1.6 supports** · Matching currently uses Japanese movie catalog numbers in filenames and folders. Testing has focused on Japanese adult video (JAV) collections. General movie and TV matching is planned. Optional sources may contain adult material. Observe age restrictions and service terms.
 
 <a name="download" id="download"></a>
 
-## 下载与使用
+## Get started
 
-**Windows x64**　需要 .NET Framework 4.8 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。运行便携版无需安装 Go、Node.js 或 Office。
-
-1. 从 [v0.1.6 发行页](https://github.com/chenazh-maker/LocalMedia/releases/tag/v0.1.6) 下载 [LocalMedia-0.1.6-Windows-x64.zip](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/LocalMedia-0.1.6-Windows-x64.zip) 和 [SHA256SUMS.txt](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/SHA256SUMS.txt) 以便核对。也可以按[构建指南](docs/BUILD.md)从源码编译。
-2. 完整解压到本机独立、可写的新目录，避开媒体库和同步目录。双击 **`LocalMedia.exe`**，保留旁边的程序、DLL 和子目录。
-3. 首次试用建议在左下角选择「仅离线」，点击「浏览」选择一份测试目录副本，点击「扫描目录」。[查看启动界面](docs/images/home.png)
-4. 先看「待核对」，确认番号和文件归属，再按缺项筛选。需要写入时，请逐项核对目标并确认。
+1. Download the [portable Windows ZIP](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/LocalMedia-0.1.6-Windows-x64.zip) and [SHA256SUMS.txt](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/SHA256SUMS.txt) from the [0.1.6 release](https://github.com/chenazh-maker/LocalMedia/releases/tag/v0.1.6). The app is unsigned. Compare the hash before running it.
+2. Extract the entire ZIP into a **new, writable local folder** outside your media and sync folders. Keep the files together and open **`LocalMedia.exe`**. Windows x64, .NET Framework 4.8 and [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) are required.
+3. Choose **Offline only** at the bottom left. Browse to a copy of a small library and select **Scan folder**. Open **Review** to resolve ambiguous IDs before making changes.
 
 <details>
-<summary>如何核对下载文件？</summary>
+<summary>Verify the download or upgrade from 0.1.5</summary>
 
-程序尚未进行代码签名。请核对下载来源，在压缩包所在目录打开 PowerShell，运行下面的命令。
+Run this in PowerShell from the download folder and compare the result with the checksum file.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath '.\LocalMedia-0.1.6-Windows-x64.zip'
 ```
 
-将结果与同一发行版中 `SHA256SUMS.txt` 对应文件的摘要逐位比较。若不一致，请勿运行。
+Keep your previous folder and its backups. The new copy stores preferences, history and backups beside the app in `本机资料`. It does not automatically import your old settings.
 
 </details>
 
-[完整使用说明](Readme.txt)　·　[版本记录](CHANGELOG.md)　·　[问题与建议反馈](CONTRIBUTING.md)
+## Who is it for?
 
-<a name="scope" id="scope"></a>
+- **Collectors** who want to keep handpicked covers, display titles and original filenames.
+- **People with several drives** who need to find duplicates or see what changed since a backup drive was last connected.
+- **Home media library owners** preparing local NFO files, artwork and subtitles for a media server. Try a small sample first, since import rules differ.
 
-## 0.1.6 当前版本适用范围
+<a name="demo" id="demo"></a>
 
-本版面向日本影片，基于番号识别和整理本地媒体资料。**目前已在日本 AV 影片管理场景中测试通过。** 程序主要依据文件名和目录名提取番号。多番号、疑似分段或同一目录混放多部影片时，请先人工核对。
+## What can I do with it?
 
-界面支持简体中文和英文。部分报告和来源内容保留原文。仓库与便携包不附带影片、第三方封面库或字幕库。部分可选联网来源可能涉及成人内容，使用前请遵守所在地的年龄限制和服务条款。
+**Fix one gap without refreshing a whole library.** If one movie out of 366 has no poster, select **No cover → Fill missing**, choose just the cover and check the proposed destination. LocalMedia checks the selected files and related folders before writing. Existing NFO files stay intact.
 
-<a name="roadmap" id="roadmap"></a>
-
-## 开发计划
-
-| 进度 | 方向 |
+| Your task | Where to go |
 | --- | --- |
-| 已提供 | Windows 桌面版、中英文界面、资料与封面、字幕、跨盘查重、本地索引、后台任务和五套皮肤 |
-| 已规划 | 常规电影与电视剧的识别及资料匹配 |
-| 已规划 | 更多界面语言和使用说明 |
-| 已规划 | 文件批量重命名，保留预览和人工确认 |
-| 探索中 | Docker 部署与浏览器管理 |
+| Add missing files | **Fill missing** adds absent NFO files, covers or subtitles. A new NFO requires a reliable original title. |
+| Complete an existing NFO | **Metadata & covers → Fill gaps → Fill missing fields only** preserves populated fields. |
+| Translate selected fields | **Convert metadata** lets you choose up to seven fields. Compare changes before saving. Originals are backed up. |
+| Upgrade existing files | **Bulk upgrade** follows the metadata language by default. Choose **Keep display title** to preserve a custom title. |
+| Edit titles in a table | **Custom titles** accepts pasted Excel rows. Title-only changes preserve other NFO fields and video filenames. |
+| Find duplicates and organize files | **Files** checks one folder tree or several drives. Review possible matches by ID. Folder moves require separate confirmation. |
+| Resume a large job | **Tasks** shows progress and pending approvals. **Folder history** opens the last read-only inventory, even for a disconnected drive. |
 
-计划项暂未提供，具体版本和时间待定。
+### New in 0.1.6 · English and Chinese
 
-## 隐私与数据安全
+Use **Settings → Language & region** to choose the interface, metadata and subtitle languages separately. Changing preferences leaves existing files untouched. To switch from Chinese, open **设置中心 → 语言与地区**, set **软件界面语言** to **English** and click **保存语言**.
 
-- **联网由你决定。** 默认联网前询问，可切换到本次运行允许、始终允许或仅离线。检索可能发送番号或资源标识。启用联网翻译时，服务商可收到日文原名和可用简介。访问 NAS 等共享目录本身仍会产生网络流量。[查看联网域名与发送内容](PRIVACY.md)
-- **索引留在本机。** 程序旁的「本机资料」可能包含明文路径、报告、缓存、登录状态与备份。隐私遮罩只影响屏幕显示，分享截图或导出表格前仍需检查内容。
-- **文件操作先核对。** 查重按识别结果列出疑似重复项，不比较视频内容，也不删除视频。分文件夹只处理所选目录的当前层，确认后才移动并保留原文件名。
-- **重要资料先备份。** 任务停止后，已经完成的改动不会自动回滚。大批量操作前请先用副本验证，并核对处理记录。
+| Choose the fields to convert | Check each change before saving |
+| :---: | :---: |
+| ![Select an NFO and target fields](docs/images/language-en.png) | ![Compare the current and proposed English title, studio and genre](docs/images/preview-en.png) |
+| **Keep or replace the current poster** | **Compare two subtitles at matching timestamps** |
+| ![Poster choices with dimensions and the original selected](docs/images/covers-en.png) | ![Read two English subtitle candidates side by side](docs/images/subtitles-en.png) |
 
-## 免责声明
+These 0.1.6 screenshots use fictional media, offline sample data and sample paths. Some provider details, technical messages and reports retain their original language.
 
-LocalMedia 用于管理有权使用的本地媒体，也欢迎用于技术研究、学习与交流。项目自有代码按 [MIT 许可证](LICENSE) 发布，允许在遵守许可条件的前提下使用、修改、分发和商用。
+<a name="themes" id="themes"></a>
 
-本项目不提供影片下载或托管服务。第三方资料、封面和字幕的权利归各自权利人所有。请确认自己有权访问、保存和使用相关内容，遵守适用法律及第三方服务条款，不得利用本工具侵犯他人权益。
+<details>
+<summary>Five themes · Mint Air is shown above</summary>
 
-软件按现状提供，不提供明示或默示担保。第三方服务可能变更或停止运行。责任限制以适用法律及许可证条款为准。
+| Aurora Glass | Film Room |
+| :---: | :---: |
+| ![Aurora Glass](docs/images/aurora-en.png) | ![Film Room](docs/images/film-en.png) |
+| **Pop Stickers** | **Cream Pudding** |
+| ![Pop Stickers](docs/images/pop-en.png) | ![Cream Pudding](docs/images/cute-en.png) |
+
+</details>
+
+<a name="faq" id="faq"></a>
+
+## Frequently asked questions
+
+**What goes online?** Scanning works offline. The app asks before online lookups by default. Sources may receive catalog IDs. Optional translation can send titles and descriptions. Accessing a NAS still uses the network. [Privacy and online services](PRIVACY.md)
+
+**Can I check subtitle sync?** You can compare text at matching timestamps. Optional duration checks read supported container headers and compare the duration with the last subtitle. They cannot confirm audio sync. Duration checks are off by default.
+
+**Can it delete or rename movies?** LocalMedia does neither automatically. Duplicate checks compare catalog IDs without reading video contents. Review any moves and keep independent backups. Stopping a job does not undo completed steps.
+
+**What's next?** General movies and TV shows, more languages and batch renaming with review are planned. Docker and browser access are under consideration. [Changelog](CHANGELOG.md)
+
+## About the project
+
+[Carl-C](https://github.com/chenazh-maker) designed LocalMedia to answer three questions across several drives. Which movies have a backup? Which poster did I choose? Where did I leave off? The Windows app grew from a command-line tool developed with Codex. It uses Go, C# and WebView2.
+
+[User guide](Readme.txt) · [Build from source](docs/BUILD.md) · [Feedback](CONTRIBUTING.md) · [Security](SECURITY.md) · [Credits](THIRD_PARTY.md) · [NFO glossary](source/locales/nfo-terms.json)
+
+## License and disclaimer
+
+LocalMedia is for media you have the right to manage. Learning, research and discussion are welcome. The project provides no movies or movie downloads. Respect the rights of third-party content owners and follow local laws and service terms. The project's own code is available under the [MIT License](LICENSE), without warranty. Third-party services can change or become unavailable.
+
+---
+
+<a name="chinese" id="chinese"></a>
+
+<div align="center">
+  <h1>本地影音 · LocalMedia</h1>
+  <p><a href="#english">English ↑</a>　·　<strong>简体中文</strong></p>
+  <p><strong>轻量化、本地优先的专业影片管理工具</strong></p>
+  <p>查漏补缺、对照字幕，找出分散在多块硬盘里的重复影片。</p>
+  <p><kbd>Windows x64</kbd>　<kbd>v0.1.6</kbd>　<kbd>绿色便携</kbd>　<kbd>MIT 开源</kbd></p>
+  <p><strong><a href="https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/LocalMedia-0.1.6-Windows-x64.zip">下载 Windows 版</a></strong>　·　<a href="#install-zh">快速上手</a>　·　<a href="#demo-zh">功能截图</a>　·　<a href="#scope-zh">适用范围</a>　·　<a href="#faq-zh">常见问题</a></p>
+</div>
+
+![中文影片工作台，五部示例影片的资料、封面和字幕状态](docs/images/workbench-zh.png)
+
+LocalMedia 把片名、NFO 资料、封面清晰度和外挂字幕放在同一张表里，方便搜索、筛选和核对。支持本机、移动硬盘、映射盘和 NAS 共享目录。无需部署服务器，也无需注册软件账号。
+
+<a name="scope-zh" id="scope-zh"></a>
+
+**0.1.6 适用范围**　当前版本面向日本影片，依据文件名和目录中的番号识别并整理本地媒体资料。已在日本 AV 影片场景中测试。常规电影与电视剧的资料匹配仍在规划中。部分可选联网来源可能包含成人内容，请遵守年龄限制和服务条款。
+
+<a name="install-zh" id="install-zh"></a>
+
+## 快速上手
+
+1. 从 [0.1.6 发行页](https://github.com/chenazh-maker/LocalMedia/releases/tag/v0.1.6) 下载 [Windows 便携包](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/LocalMedia-0.1.6-Windows-x64.zip) 和 [SHA256SUMS.txt](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/SHA256SUMS.txt)。程序未签名，请先核对摘要。
+2. 完整解压到**本机独立、可写的新目录**，避开媒体库和同步目录。保留全部文件，双击 **`LocalMedia.exe`**。运行需要 Windows x64、.NET Framework 4.8 和 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
+3. 首次建议在左下角选择「仅离线」，浏览到一份小目录的副本，点击「扫描目录」。先查看「待核对」，确认番号和文件归属。
+
+<details>
+<summary>如何校验下载包、从 0.1.5 升级？</summary>
+
+在下载目录打开 PowerShell，运行以下命令，将结果与校验文件逐位比较。
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\LocalMedia-0.1.6-Windows-x64.zip'
+```
+
+请保留旧目录和备份。新版将偏好、历史和备份保存在程序旁的「本机资料」中，不会自动迁移旧设置。
+
+</details>
+
+## 适合谁用？
+
+- **个人收藏者**　希望保留手选封面、自定义片名和视频原文件名。
+- **多盘用户**　想找出跨盘重复影片，或者看看冷备份盘上次接入后新增了哪些内容。
+- **家庭影音库用户**　需要为媒体服务器准备 NFO、海报和外挂字幕。各播放器的导入规则不同，建议先用少量副本验证。
+
+<a name="demo-zh" id="demo-zh"></a>
+
+## 能帮你做什么？
+
+**366 部影片里只有一部缺封面。** 点「缺封面 → 一键补齐」，只勾选封面，再核对目标位置。程序只检查选中的文件及关联目录，已有 NFO 保持原样。
+
+| 你要做的事 | 对应操作 |
+| --- | --- |
+| 补缺失文件 | 「一键补齐」只补缺少的 NFO、封面和目标语言字幕。没有可靠原名时不新建 NFO。 |
+| 补已有 NFO 的空字段 | 进入「资料与封面 → 补充缺失 → 只补缺失字段」，保留已填写的内容。 |
+| 单独转换资料语言 | 在「资料语言转换」中选择目标语言和七类字段，核对前后差异，确认后先备份再写入。 |
+| 升级已有资料和封面 | 「批量升级」默认跟随资料语言。想保留手填片名时选择「保留显示标题」。 |
+| 批量编辑片名 | 「片名自定义」支持表格编辑和 Excel 粘贴。仅改显示标题时，保留其他 NFO 字段和视频文件名。 |
+| 查重和分文件夹 | 「文件管理」支持单个总目录递归查重，也能跨盘比较。分文件夹需单独核对并确认移动。 |
+| 接着上次的进度处理 | 「任务中心」显示队列、进度和待确认预览。即使硬盘未连接，也能从「目录历史」查看上次的只读清单。 |
+
+### 0.1.6 新增中英文支持
+
+打开「设置中心 → 语言与地区」，分别选择界面、资料和字幕语言。修改设置不会自动改写已有文件。英文界面可在 **Settings → Language & region** 中切回简体中文。
+
+| 自选转换字段 | 写入前核对新旧资料 |
+| :---: | :---: |
+| ![选择目标语言和要转换的 NFO 字段](docs/images/language-zh.png) | ![对照原有标题、厂牌和分类与即将写入的内容](docs/images/preview-zh.png) |
+| **并排选图，默认保留已有封面** | **按时间戳对照两份字幕** |
+| ![封面候选尺寸和原图对比](docs/images/covers-zh.png) | ![中文字幕试读](docs/images/subtitles-zh.png) |
+
+截图来自 0.1.6，使用虚构影片、离线样本和示例路径。部分来源信息、技术提示与报告保留原文。
+
+<details>
+<summary>查看五套皮肤，默认「薄荷空气」见上方工作台</summary>
+
+| 极光玻璃 | 胶片放映室 |
+| :---: | :---: |
+| ![极光玻璃](docs/images/aurora-zh.png) | ![胶片放映室](docs/images/film-zh.png) |
+| **撞色贴纸** | **奶油布丁** |
+| ![撞色贴纸](docs/images/pop-zh.png) | ![奶油布丁](docs/images/cute-zh.png) |
+
+</details>
+
+<a name="faq-zh" id="faq-zh"></a>
+
+## 常见问题
+
+**哪些信息会联网发送？** 扫描可离线完成。在线查询默认先询问，资料来源可能收到番号。启用联网翻译时，翻译服务可能收到原名和简介。访问 NAS 本身仍会使用网络。[联网与隐私说明](PRIVACY.md#privacy-zh)
+
+**能检测字幕同步吗？** 可以按时间戳试读对比。可选的时长检查只读支持格式的容器头，对比影片时长和字幕结束时间，无法核实音画同步。此项默认关闭。
+
+**会删视频或自动改名吗？** 不会。查重按番号列出可能重复的影片，不比较视频内容。分文件夹需确认后才移动。请独立备份重要文件，停止任务不会撤销已完成的改动。
+
+**后续有什么计划？** 常规电影与电视剧识别、更多语言、带预览确认的批量重命名已列入规划。Docker 部署与浏览器管理还在探索中。[版本记录](CHANGELOG.md#changes-zh)
 
 ## 关于这个项目
 
@@ -165,4 +217,14 @@ LocalMedia 用于管理有权使用的本地媒体，也欢迎用于技术研究
 
 **[Carl-C](https://github.com/chenazh-maker)** 主导产品设计、需求规划与使用测试，借助 Codex 协作开发。Go 负责识别与文件操作，C# 和 WebView2 承载桌面界面。
 
-[从源码构建](docs/BUILD.md)　·　[参与贡献](CONTRIBUTING.md)　·　[安全反馈](SECURITY.md)　·　[第三方组件与设计来源](THIRD_PARTY.md)
+[使用说明](Readme.txt)　·　[从源码构建](docs/BUILD.md#build-zh)　·　[参与贡献](CONTRIBUTING.md#contribute-zh)　·　[安全反馈](SECURITY.md#security-zh)　·　[第三方组件与设计来源](THIRD_PARTY.md#credits-zh)
+
+## 免责声明
+
+LocalMedia 用于管理有权使用的本地媒体，也欢迎用于技术研究、学习与交流。项目自有代码按 [MIT 许可证](LICENSE) 发布，允许在遵守许可条件的前提下使用、修改、分发和商用。
+
+本项目不提供影片下载或托管服务。第三方资料、封面和字幕的权利归各自权利人所有。请确认自己有权访问、保存和使用相关内容，遵守适用法律及第三方服务条款，不得利用本工具侵犯他人权益。
+
+软件按现状提供，不提供明示或默示担保。第三方服务可能变更或停止运行。责任限制以适用法律及许可证条款为准。
+
+[↑ Back to English](#english)　·　[返回中文介绍](#chinese)

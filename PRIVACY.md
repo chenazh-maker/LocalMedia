@@ -1,3 +1,58 @@
+# Local data and online services
+
+[简体中文 ↓](#privacy-zh)
+
+**For a first scan, choose Offline only and use a copy of a small folder.** This setting controls application lookups. Mapped drives and NAS shares still use the network. Windows and WebView2 have their own network behavior.
+
+## What stays on the computer
+
+The `本机资料` folder beside the app can contain plain-text paths, library snapshots, confirmed IDs, settings, local title lists, translations, cached requests, reports, backups and a separate browser profile with sign-in data. Keep that folder private. Do not publish or sync the application directory.
+
+- The privacy mask changes the display only. Check paths, dialogs and task names before sharing screenshots. Spreadsheets and HTML reports may contain names and locations.
+- Closing a folder leaves history intact. Keep copies of backups before switching versions.
+- Duplicate checks compare identification results. Optional duration checks read supported container headers and compare the last subtitle timestamp. They cannot verify audio sync.
+
+## Network choices
+
+Fresh installations ask before online tasks. Session permission ends at exit. Persistent permission lasts until changed in Settings or the lower-left network menu. You can return to asking or switch to offline mode at any time.
+
+### Language preferences in 0.1.6
+
+`本机资料/languages.json` stores interface, metadata and subtitle preferences. Changing them uses local resources and does not rewrite media. The persistent index can store subtitle states for both languages and movie descriptions. Title lists, translations and retry lists are separated by language.
+
+Metadata conversion requires an explicit action. A lookup can use a matching record from R18.dev after checking the ID and original title. LocalMedia does not download entire databases. If you opt into machine translation, providers can receive Japanese titles and available descriptions, including a Japanese plot from an existing NFO. People, studios and custom tags are not submitted as separate translation fields. Glossary matching is local. Conversions and field completion keep NFO backups in the operation record.
+
+### Online destinations
+
+Only a subset of these services is used for each task. The selection depends on the catalog ID, cache, sign-in, translation options and availability. IDs and titles can reveal viewing preferences.
+
+| Function | Domains | Data sent |
+| --- | --- | --- |
+| Publisher lookup | `madonna-av.com`, `attackers.net`, `dasdas.jp`, `s1s1s1.com`, `www.mousouzoku-av.com`, `dahlia-av.jp`, `moodyz.com`, `ideapocket.com`, `premium-beauty.com`, `chijo-heaven.com` | Catalog number in the path, routed by prefix |
+| Search and details | `javdb.com`, `www.javdb.com`, `www.javbus.com`, `www.javlibrary.com`, `r18.dev` | IDs, search parameters and detail paths |
+| Additional metadata | `www.njav.com`, `javland.com`, `www.mgstage.com`, `www.javdatabase.com`, `javtrailers.com` | Catalog IDs, search terms, item paths or product IDs |
+| Publisher images | `awsimgsrc.dmm.co.jp`, `pics.dmm.co.jp`, `awsimgsrc.dmm.com`, `pics.dmm.com`, `img.r18.com`, `pics.r18.com` | Product IDs, image paths and query parameters |
+| Covers and thumbnails | `jdbstatic.com`, `jdbimgs.com`, `static.javcdn.vip`, plus permitted image hosts | Image paths and resource IDs, also on permitted provider hosts |
+| Xunlei subtitle search and download | `api-shoulei-ssl.xunlei.com`, `subtitle.v.geilijiasu.com` | Catalog numbers and candidate URLs. No video content hash is calculated or sent. |
+| Subtitle Cat | `www.subtitlecat.com`, `subtitlecat.com` | Catalog numbers, candidate pages and subtitle links |
+| Google Translate | `translate.google.com` | Original title or available description and language pair, through the browser helper |
+| MyMemory | `api.mymemory.translated.net` | Text, language pair and options. Fallback can send the same text to a second service. |
+| JavDB sign-in | `javdb.com`, `www.javdb.com` | The sign-in page receives your input. A separate browser profile can retain session cookies for subsequent requests. |
+
+Some providers redirect between the base domain and `www`. Images may come from subdomains of the listed sites, including javdb.com, javbus.com, jdbstatic.com, jdbimgs.com, javlibrary.com and r18.dev. See `source/fallback.go`, `source/catalog_art.go`, `source/redirects.go` and `source/subtitle_sources.go`.
+
+This list covers requests constructed or checked by the app. Embedded pages may load other scripts, images and verification services. Proxies, DNS, system traffic and WebView2 requests are outside the list. Providers can generally see your IP address, time and client information. Direct requests use `LocalMedia/0.1.6`. Browser helpers use their browser identity.
+
+Some sources may contain adult material. Follow local age restrictions and service terms. External services can change or stop working.
+
+## Before writing
+
+Test copies first. Review targets and backups before confirming file creation, replacements or moves. Stopping does not undo completed actions. If something goes wrong, keep local reports and backups private.
+
+---
+
+<a name="privacy-zh" id="privacy-zh"></a>
+
 # 本地资料与联网说明
 
 **第一次试用，建议在左下角选择「仅离线」，再用一个独立的样本目录扫描。** 该选项控制应用内的在线查询。访问映射盘、共享目录或 NAS 仍会产生网络文件读写，系统和 WebView2 的网络行为也由各自设置控制。

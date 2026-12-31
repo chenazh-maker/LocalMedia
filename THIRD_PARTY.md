@@ -1,3 +1,33 @@
+# Components and design credits
+
+[简体中文 ↓](#credits-zh)
+
+The root MIT license covers LocalMedia's own code. Keep upstream licenses, notices and patent statements with redistributions.
+
+| Component | Use | Included notices |
+| --- | --- | --- |
+| Go runtime and standard library | Compiled into the core | [License](licenses/Go-LICENSE.txt) |
+| golang.org/x/image | Selected packages for local WebP decoding, version in source/go.mod | [License](licenses/x-image-LICENSE.txt) · [Patents](licenses/x-image-PATENTS.txt) |
+| Microsoft WebView2 SDK | Desktop window and two browser helpers | [License](JavDB/LICENSE.txt) · [Notices](JavDB/NOTICE.txt) |
+
+The V3.23 bundle supplied two managed assemblies and an x64 loader, all version 1.0.4443.33. The build copies them to the desktop and helper folders. Before 0.1.5, Windows reported valid, timestamped Microsoft Corporation signatures for the files below. LocalMedia executables are unsigned. Recheck origin, license and signatures after any dependency update.
+
+| File in JavDB | SHA-256 |
+| --- | --- |
+| Microsoft.Web.WebView2.Core.dll | `93698a7f03ad4eb61e011223bb705e3c1a2a8b8d0585208b0db3fb09c6367816` |
+| Microsoft.Web.WebView2.WinForms.dll | `ef557532dbb4c668cb3a0d56b8aae45266ec7a2e175da6c20180abf9a97787e0` |
+| WebView2Loader.dll | `dd047a017443d2464760e48a135908e95a87d4b2a08e12e2b60ce54d94596044` |
+
+Windows provides system fonts and needs .NET Framework and [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Fonts and runtime installers are excluded. See [WebView2 distribution](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution).
+
+The author developed LocalMedia with help from Codex, building on the project's V3.23 command-line core and recognition rules. The author designed the five themes with Doubao Work and generated the play icon using GPT.
+
+Third-party sites, movies, artwork, subtitles, accounts and trademarks retain their own terms and rights. Confirm that you have permission before accessing, storing or using any material.
+
+---
+
+<a name="credits-zh" id="credits-zh"></a>
+
 # 第三方组件与来源
 
 根目录 MIT 许可证适用于 LocalMedia 的自有代码。下列上游组件保留原许可、版权和专利声明。分发时请一并保留相关文件。

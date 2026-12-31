@@ -1,3 +1,30 @@
+# Changelog
+
+[简体中文 ↓](#changes-zh)
+
+## 0.1.6 · Windows x64
+
+- Added English and Simplified Chinese interface options. Metadata and subtitles can follow the interface or use separate languages. Keep originals turns off automatic translation.
+- Choose **Metadata & covers → Convert metadata** to preview changes to selected NFO fields. Saving requires a backup. A language filter uses the title and plot as clues and may be inaccurate.
+- **Fill missing** adds absent files only. **Fill gaps** can complete blank fields in existing NFOs. **Bulk upgrade** follows the metadata language by default, with the option to keep a custom title. Title synchronization requires a backup.
+- Translate Japanese titles into English or Chinese when a suitable source is available. Names use verified pairs. The [49-entry glossary](source/locales/nfo-terms.json) maps genres and tags. Unmatched terms stay unchanged.
+- Scan both subtitle languages in one pass. Changing the subtitle preference refreshes filters and the target filename. Local title lists, translation caches and subtitle retries are separate by language.
+- Preserve XML attributes during updates, skip ambiguous structures and display paths verbatim during confirmation.
+
+## 0.1.5 · First public Windows x64 release
+
+- Introduced the portable Chinese desktop edition for Japanese titles identified by catalog number.
+- Published the MIT license, privacy and build notes, contribution guide and dependency checks. Updated app and helper branding, reports and Windows version resources.
+- Kept existing file checks and confirmation before changes.
+
+## Earlier desktop builds
+
+The first desktop build, 0.1.0, used the V3.23 command-line core. Later versions added a local index, task queue, manual review, duplicate checks, folder organization and five themes. Version 0.1.3 refined gap selection and progress controls.
+
+---
+
+<a name="changes-zh" id="changes-zh"></a>
+
 # 版本记录
 
 ## 0.1.6 · Windows x64

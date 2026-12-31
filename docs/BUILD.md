@@ -1,3 +1,50 @@
+# Building LocalMedia on Windows x64
+
+[简体中文 ↓](#build-zh)
+
+Use a short, writable local path, preferably with PowerShell 7. Install a standard x64 Go SDK and .NET Framework 4.8 with `csc.exe` and `cvtres.exe`. Local builds used Go 1.27.5. The app requires WebView2 Runtime. Node.js, Office and Python are unnecessary.
+
+From the repository root, choose an output directory that does not exist.
+
+```powershell
+.\build.ps1 -Test
+```
+
+To specify a Go installation or make a second build, use a fresh destination.
+
+```powershell
+.\build.ps1 -GoExe 'C:\Go\bin\go.exe' -OutDir '.\dist\second' -Test
+```
+
+The test switch runs `go vet` and the Go tests on temporary samples. Two report-directory tests may skip when Windows denies symbolic link creation. Keep tests away from real media libraries, shares, accounts and personal caches.
+
+## How it works
+
+- The build uses [local dependencies](../THIRD_PARTY.md) in `source/third_party` and `JavDB`, disables automatic Go downloads and verifies three WebView2 file hashes. Investigate a mismatch before changing checksums. GitHub Actions uses network access to prepare the runner.
+- `.build` contains temporary source copies, caches, generated Windows resources and test output. The icon and version scripts generate resources locally. Keep intermediate files out of commits.
+- `build-shell.ps1` embeds the interface and English labels. `scripts/build-helpers.ps1` builds the two browser helpers. Launch `dist/LocalMedia.exe`. Build timestamps can affect checksums.
+- If a build fails, check SDK paths, permissions and security software logs. Retry in a new directory. Keep existing user data intact.
+
+## Source map
+
+| Area | Start here |
+| --- | --- |
+| Desktop window, folder selection and interface | `ui/Desktop.cs`, `ui/index.html` |
+| Tasks, progress and confirmation | `source/gui.go`, `source/gui_types.go` |
+| Identification, multipart files and index | `source/dedup/`, `source/gui_scan.go`, `source/gui_history.go` |
+| Artwork and title-only edits | `source/compare.go`, `source/title_xml.go` |
+| Languages and NFO conversion | `source/languages.go`, `source/locales/`, `source/nfo_convert.go` |
+| Subtitle timing and container duration | `source/subtitle_duration.go`, `source/gui_duration.go` |
+| Pre-write checks and moves | `source/gui_recheck.go`, `source/plan.go`, `source/folder/` |
+
+## Package a release
+
+Run `.\scripts\package.ps1` in a clean checkout. It checks PNG metadata and version consistency, tests and compiles the app, then packages the listed files and writes `SHA256SUMS.txt` in a new `release` folder. Test a separate extracted copy. Never redistribute a folder that has already run.
+
+---
+
+<a name="build-zh" id="build-zh"></a>
+
 # Windows x64 构建与代码导览
 
 ## 准备环境
@@ -33,6 +80,7 @@
 | 操作分派、进度、计划确认 | `source/gui.go`、`source/gui_types.go` |
 | 识别、分段、扫描与索引 | `source/dedup/`、`source/gui_scan.go`、`source/gui_history.go` |
 | 封面判档、标题局部更新 | `source/compare.go`、`source/title_xml.go` |
+| 多语言和 NFO 转换 | `source/languages.go`、`source/locales/`、`source/nfo_convert.go` |
 | 字幕时间轴、可选容器时长 | `source/subtitle_duration.go`、`source/gui_duration.go` |
 | 写入前核验、文件整理 | `source/gui_recheck.go`、`source/plan.go`、`source/folder/` |
 

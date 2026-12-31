@@ -1,13 +1,13 @@
 ---
-name: 改进建议
-about: 描述一个具体的使用场景
-title: "[建议] "
+name: Feature request / 改进建议
+about: Describe a real use case with fictional examples / 用虚构样本说明具体使用场景
+title: "[Idea] "
 ---
 
-### 遇到了什么问题
+### What are you trying to do? / 想解决什么问题？
 
-### 目前如何处理
+### How do you handle it now? / 目前如何处理？
 
-### 希望的操作和结果
+### What would you like to happen? / 希望的操作和结果
 
-请使用虚构示例，不包含个人资料。
+Please leave out personal data and real media names. 请使用虚构示例，避免提供个人资料或真实影片名称。

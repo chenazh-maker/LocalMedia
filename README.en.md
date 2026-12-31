@@ -1,168 +1,109 @@
+<a name="english" id="english"></a>
+
 <div align="center">
-  <img src="ui/brand.png" width="88" alt="LocalMedia app icon">
+  <img src="ui/brand.png" width="80" alt="LocalMedia">
   <h1>LocalMedia</h1>
-  <p><a href="README.md" lang="zh-CN">简体中文</a> · <strong>English</strong></p>
+  <p><strong>English</strong>　·　<a href="README.md#chinese">简体中文</a></p>
   <p><strong>A lightweight, local-first movie library manager for Windows</strong></p>
   <p>Find missing artwork, compare subtitles and spot duplicates across drives.</p>
-  <p><kbd>Windows x64</kbd> <kbd>v0.1.6</kbd> <kbd>Portable</kbd> <kbd>Free</kbd> <kbd>MIT</kbd></p>
-  <p><strong><a href="#download">Download</a></strong> · <a href="#demo">Demo</a> · <a href="#themes">Themes</a> · <a href="#scope">Supported media</a> · <a href="#roadmap">Roadmap</a></p>
+  <p><kbd>Windows x64</kbd>　<kbd>v0.1.6</kbd>　<kbd>Portable</kbd>　<kbd>MIT</kbd></p>
+  <p><strong><a href="https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/LocalMedia-0.1.6-Windows-x64.zip">Download for Windows</a></strong>　·　<a href="#download">Setup</a>　·　<a href="#demo">Screenshots</a>　·　<a href="#scope">Supported media</a>　·　<a href="#faq">FAQ</a></p>
 </div>
 
-![The LocalMedia workbench in Mint Air, showing metadata, artwork and subtitle status for five sample titles](docs/images/workbench.png)
+![LocalMedia in English showing five movies, three missing NFO files and four missing English subtitle tracks](docs/images/workbench-en.png)
 
-**New in 0.1.6** — Choose English or Simplified Chinese in **Settings → Language & region**. Metadata and subtitles can each follow the interface or use a separate language. Changing preferences leaves existing files untouched. [Download for Windows](#download) · [Check supported media](#scope)
+LocalMedia puts titles, NFO metadata, cover quality and external subtitles in one searchable table. Use it with a local folder, removable disk, mapped drive or NAS share. No server setup or LocalMedia account is required.
 
-*Screenshots and the demo show an earlier Chinese interface. Some controls have moved.*
+<a name="scope" id="scope"></a>
 
-## What does LocalMedia do?
-
-Select a folder to see which movies lack metadata, which covers could use a higher resolution and which subtitles need review. Filter the list, edit titles and preview file changes in one place.
-
-You can switch between local disks, removable drives, mapped drives and NAS shares. Unzip the app and start scanning. No server or separate database setup is required.
-
-## Who is it for?
-
-- **Collectors** who want to keep their filenames, handpicked covers and carefully edited titles.
-- **People with multiple drives** who want to see what changed since a disk was last connected or check for a possible backup on another drive.
-- **Home media library owners** who prepare NFO metadata files, posters and external subtitles for Jellyfin, Emby or Plex. Test a few copies first, since naming and import rules vary.
-- **Privacy-conscious users** who prefer to take inventory offline and decide when to use online sources.
-
-<a name="demo" id="demo"></a>
-
-## Why use LocalMedia?
-
-### One missing cover in a collection of 366 movies
-
-Select **No cover** to narrow the list to one movie. Click **Fill missing**, check the selection and choose **Prepare tasks**. In this example, the preview shows one NFO file and one cover for that movie. **The movie folder stays untouched until you confirm the write.**
-
-![Filtering for a missing cover and reviewing the proposed changes for one movie](docs/images/one-click.gif)
-
-*The demo uses fictional filenames, sample artwork, cached data and example paths. Orange outlines highlight the next action.*
-
-| When you want to… | How LocalMedia helps |
-| --- | --- |
-| Fix a few gaps after a full scan | It checks the selected files and relevant folders first, including related files for mixed folders and multipart titles. You can rescan after wider changes. |
-| Keep a cover you chose | Filling gaps preserves existing artwork by default. Open the upgrade preview to compare replacements. |
-| Correct one title out of twenty | Return to the same filter and scroll position to continue with the other nineteen. |
-| Check a disconnected backup drive | Open its last read-only inventory from folder history. Reconnect and rescan before making changes. |
-| See exactly what will change | Review the files and operations in the preview. LocalMedia checks them again before writing and flags conflicts or ambiguous matches for review. |
-
-## Features
-
-| In the app | What you can do |
-| --- | --- |
-| 影片工作台 · Workbench | Scan folders and filter for new items, missing metadata, covers or subtitles, and titles that need review. |
-| 一键补齐 · Fill missing items | Add missing files only. Preview and confirm each group. A new minimal NFO requires a reliable original title. |
-| Metadata & covers | Fill gaps or run an upgrade separately. Compare the current image with alternatives and choose which to keep. |
-| Convert metadata | Under Metadata & covers, choose a target language and the fields to change in existing NFO files. Review differences before saving. Backups are required. [See the glossary](source/locales/nfo-terms.json). |
-| 片名自定义 · Custom titles | Edit cells or paste rows from Excel. Changing only the display title preserves other fields in the existing NFO. |
-| Chinese or English subtitles | Check external files, match subtitles from other folders, search for candidates and compare text side by side. Back up existing subtitles before replacing them. |
-| 文件管理 · File management | Search one folder tree or multiple drives for likely duplicates. To organize files into folders, select eligible items, review their destinations and confirm the moves. |
-| 目录历史 · Folder history | Use the local index to reuse unchanged scan results, see new items and revisit previous inventories. |
-| 任务中心 · Task center | Queue tasks, minimize the progress panel and reopen pending previews. Check reports and backups in the history. Export the workbench list to Excel. |
-
-### Compare covers and read subtitles side by side
-
-| Keep the original or choose a replacement | Read two translations at the same timestamp |
-| :---: | :---: |
-| [![The current cover beside three alternatives](docs/images/covers.png)](docs/images/covers.png) | [![Jumping between the start and middle of two subtitle tracks](docs/images/subtitles.gif)](docs/images/subtitles.gif) |
-
-Click either image to enlarge it. Compare the wording yourself. An optional check compares the duration reported by the video container with the last subtitle timestamp. It is off by default. It does not extract audio or decode video frames, and cannot establish whether dialogue is in sync.
-
-<details>
-<summary><strong>Preview a title change</strong></summary>
-
-Compare the old and new display titles before saving. LocalMedia updates the title field in the existing NFO and leaves the video filename alone.
-
-![Reviewing a single display title change](docs/images/title-preview.png)
-
-</details>
-
-<a name="themes" id="themes"></a>
-
-## Five built-in themes
-
-**Mint Air** is the default. Open **皮肤中心** (themes) in the upper right to preview colors and pick standard or compact rows. All five themes work offline.
-
-| Mint Air · Default | Aurora Glass |
-| :---: | :---: |
-| [![Mint Air](docs/images/workbench.png)](docs/images/workbench.png) | [![Aurora Glass](docs/images/aurora.png)](docs/images/aurora.png) |
-| **Pop Stickers** | **Cream Pudding** |
-| [![Pop Stickers](docs/images/pop.png)](docs/images/pop.png) | [![Cream Pudding](docs/images/cute.png)](docs/images/cute.png) |
-| **Film Room** | **Theme settings** |
-| [![Film Room](docs/images/film.png)](docs/images/film.png) | [![Themes and row spacing controls](docs/images/themes.png)](docs/images/themes.png) |
+**What 0.1.6 supports** · Matching currently uses Japanese movie catalog numbers in filenames and folders. Testing has focused on Japanese adult video (JAV) collections. General movie and TV matching is planned. Optional sources may contain adult material. Observe age restrictions and service terms.
 
 <a name="download" id="download"></a>
 
-## Download and get started
+## Get started
 
-**Windows x64** requires .NET Framework 4.8 and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The portable build runs without Go, Node.js or Office.
-
-1. Download [LocalMedia-0.1.6-Windows-x64.zip](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/LocalMedia-0.1.6-Windows-x64.zip) and [SHA256SUMS.txt](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/SHA256SUMS.txt) from the [v0.1.6 release](https://github.com/chenazh-maker/LocalMedia/releases/tag/v0.1.6). The app is unsigned. Check the archive before running it.
-2. Extract the entire ZIP into a new writable folder outside your library and any synced folders. Launch **`LocalMedia.exe`**. Keep the other executables, DLLs and subfolders together.
-3. For a first run, choose **Offline only** at the bottom left. Click **Browse**, select a copy of a test folder and click **Scan folder**. [See the start screen](docs/images/home.png)
-4. Open **Review** to confirm catalog numbers and which files belong together. Filter for missing items, review the proposed changes and confirm only what you want to write.
+1. Download the [portable Windows ZIP](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/LocalMedia-0.1.6-Windows-x64.zip) and [SHA256SUMS.txt](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.6/SHA256SUMS.txt) from the [0.1.6 release](https://github.com/chenazh-maker/LocalMedia/releases/tag/v0.1.6). The app is unsigned. Compare the hash before running it.
+2. Extract the entire ZIP into a **new, writable local folder** outside your media and sync folders. Keep the files together and open **`LocalMedia.exe`**. Windows x64, .NET Framework 4.8 and [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) are required.
+3. Choose **Offline only** at the bottom left. Browse to a copy of a small library and select **Scan folder**. Open **Review** to resolve ambiguous IDs before making changes.
 
 <details>
-<summary>How do I verify the download?</summary>
+<summary>Verify the download or upgrade from 0.1.5</summary>
 
-Open PowerShell in the download folder and run the following command.
+Run this in PowerShell from the download folder and compare the result with the checksum file.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath '.\LocalMedia-0.1.6-Windows-x64.zip'
 ```
 
-Compare the full hash with the matching entry in `SHA256SUMS.txt` from the same release. If they differ, do not run the app.
+Keep your previous folder and its backups. The new copy stores preferences, history and backups beside the app in `本机资料`. It does not automatically import your old settings.
 
 </details>
 
-[Quick start in English and Chinese](Readme.txt) · [Changelog](CHANGELOG.md) · [Feedback](CONTRIBUTING.md)
+## Who is it for?
 
-<a name="scope" id="scope"></a>
+- **Collectors** who want to keep handpicked covers, display titles and original filenames.
+- **People with several drives** who need to find duplicates or see what changed since a backup drive was last connected.
+- **Home media library owners** preparing local NFO files, artwork and subtitles for a media server. Try a small sample first, since import rules differ.
 
-## What version 0.1.6 supports
+<a name="demo" id="demo"></a>
 
-This release organizes Japanese movies by catalog numbers found in filenames and folder names. **Testing has focused on Japanese adult video (JAV) collections.** Review ambiguous numbers, possible multipart titles and folders containing several movies before writing any files.
+## What can I do with it?
 
-The interface supports English and Simplified Chinese. Some reports and provider data stay in their original language. The repository and portable build include no movies, third-party cover collections or subtitle libraries. Some optional online sources may contain adult material. Observe applicable age restrictions and service terms.
+**Fix one gap without refreshing a whole library.** If one movie out of 366 has no poster, select **No cover → Fill missing**, choose just the cover and check the proposed destination. LocalMedia checks the selected files and related folders before writing. Existing NFO files stay intact.
 
-<a name="roadmap" id="roadmap"></a>
-
-## Roadmap
-
-| Status | Scope |
+| Your task | Where to go |
 | --- | --- |
-| Available | Windows desktop app, metadata, artwork, subtitles, cross-drive duplicate checks, local indexing, background jobs and five themes |
-| Planned | Recognition and metadata matching for general movies and TV shows |
-| Planned | More interface and documentation languages |
-| Planned | Batch renaming with a preview and explicit confirmation |
-| Exploring | Docker deployment and browser-based management |
+| Add missing files | **Fill missing** adds absent NFO files, covers or subtitles. A new NFO requires a reliable original title. |
+| Complete an existing NFO | **Metadata & covers → Fill gaps → Fill missing fields only** preserves populated fields. |
+| Translate selected fields | **Convert metadata** lets you choose up to seven fields. Compare changes before saving. Originals are backed up. |
+| Upgrade existing files | **Bulk upgrade** follows the metadata language by default. Choose **Keep display title** to preserve a custom title. |
+| Edit titles in a table | **Custom titles** accepts pasted Excel rows. Title-only changes preserve other NFO fields and video filenames. |
+| Find duplicates and organize files | **Files** checks one folder tree or several drives. Review possible matches by ID. Folder moves require separate confirmation. |
+| Resume a large job | **Tasks** shows progress and pending approvals. **Folder history** opens the last read-only inventory, even for a disconnected drive. |
 
-Future features have no scheduled release dates.
+### New in 0.1.6 · English and Chinese
 
-## Privacy and file safety
+Use **Settings → Language & region** to choose the interface, metadata and subtitle languages separately. Changing preferences leaves existing files untouched. To switch from Chinese, open **设置中心 → 语言与地区**, set **软件界面语言** to **English** and click **保存语言**.
 
-- **You control online lookups.** The default is to ask first. You can allow access for this session, always allow it or stay offline. Lookups may send catalog numbers or resource identifiers. Online translation can send Japanese titles and available descriptions to translation providers. Accessing a NAS share still uses the network. [Domains and data sent, in Chinese](PRIVACY.md)
-- **The index stays local.** The `本机资料` folder beside the app may contain plain-text paths, reports, caches, sign-in state and backups. The privacy mask affects the display only. Check screenshots and spreadsheets before sharing.
-- **Review file operations.** Duplicate checks list possible matches based on identification results. They do not compare video content or delete videos. Folder organization works on the selected folder’s immediate contents and preserves filenames. Moves require confirmation.
-- **Back up important files.** Stopping a task does not undo completed changes. Try bulk operations on copies first and check the operation history.
+| Choose the fields to convert | Check each change before saving |
+| :---: | :---: |
+| ![Select an NFO and target fields](docs/images/language-en.png) | ![Compare the current and proposed English title, studio and genre](docs/images/preview-en.png) |
+| **Keep or replace the current poster** | **Compare two subtitles at matching timestamps** |
+| ![Poster choices with dimensions and the original selected](docs/images/covers-en.png) | ![Read two English subtitle candidates side by side](docs/images/subtitles-en.png) |
 
-## Disclaimer
+These 0.1.6 screenshots use fictional media, offline sample data and sample paths. Some provider details, technical messages and reports retain their original language.
 
-Use LocalMedia for media you have the right to manage. Research, learning and discussion are welcome. The project’s own code is available under the [MIT License](LICENSE), which permits use, modification, distribution and commercial use subject to its terms.
+<a name="themes" id="themes"></a>
 
-LocalMedia does not host movies or offer movie downloads. Rights to third-party metadata, artwork and subtitles remain with their respective owners. Make sure you have permission to access, store and use these materials. Follow applicable laws and service terms and respect the rights of others.
+<details>
+<summary>Five themes · Mint Air is shown above</summary>
 
-The software is provided as is, without express or implied warranties. Third-party services may change or stop working. The license governs limitations of liability.
+| Aurora Glass | Film Room |
+| :---: | :---: |
+| ![Aurora Glass](docs/images/aurora-en.png) | ![Film Room](docs/images/film-en.png) |
+| **Pop Stickers** | **Cream Pudding** |
+| ![Pop Stickers](docs/images/pop-en.png) | ![Cream Pudding](docs/images/cute-en.png) |
+
+</details>
+
+<a name="faq" id="faq"></a>
+
+## Frequently asked questions
+
+**What goes online?** Scanning works offline. The app asks before online lookups by default. Sources may receive catalog IDs. Optional translation can send titles and descriptions. Accessing a NAS still uses the network. [Privacy and online services](PRIVACY.md)
+
+**Can I check subtitle sync?** You can compare text at matching timestamps. Optional duration checks read supported container headers and compare the duration with the last subtitle. They cannot confirm audio sync. Duration checks are off by default.
+
+**Can it delete or rename movies?** LocalMedia does neither automatically. Duplicate checks compare catalog IDs without reading video contents. Review any moves and keep independent backups. Stopping a job does not undo completed steps.
+
+**What's next?** General movies and TV shows, more languages and batch renaming with review are planned. Docker and browser access are under consideration. [Changelog](CHANGELOG.md)
 
 ## About the project
 
-> When my collection spread across several drives, simple questions became surprisingly hard to answer. Had I backed up this movie? Which cover had I picked myself? Where did I leave off?
->
-> I wanted to find those answers in one list. Titles I had edited should stay put. If I had picked a cover, I wanted the final say on changing it.
->
-> LocalMedia began as a command-line tool. Repeated use, testing and small changes turned it into a Windows app. I hope it saves you a few trips through your folders and leaves more time for watching movies.
+[Carl-C](https://github.com/chenazh-maker) designed LocalMedia to answer three questions across several drives. Which movies have a backup? Which poster did I choose? Where did I leave off? The Windows app grew from a command-line tool developed with Codex. It uses Go, C# and WebView2.
 
-**[Carl-C](https://github.com/chenazh-maker)** led product design, requirements and hands-on testing, working with Codex on development. Go handles identification and file operations. C# and WebView2 power the desktop interface.
+[User guide](Readme.txt) · [Build from source](docs/BUILD.md) · [Feedback](CONTRIBUTING.md) · [Security](SECURITY.md) · [Credits](THIRD_PARTY.md) · [NFO glossary](source/locales/nfo-terms.json)
 
-[Build from source](docs/BUILD.md) · [Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [Components and design credits](THIRD_PARTY.md)
+## License and disclaimer
+
+LocalMedia is for media you have the right to manage. Learning, research and discussion are welcome. The project provides no movies or movie downloads. Respect the rights of third-party content owners and follow local laws and service terms. The project's own code is available under the [MIT License](LICENSE), without warranty. Third-party services can change or become unavailable.
