@@ -1,6 +1,7 @@
 <div align="center">
   <img src="ui/brand.png" width="88" alt="LocalMedia 播放图标">
   <h1>LocalMedia · 本地影音</h1>
+  <p><strong>简体中文</strong> · <a href="README.en.md" lang="en">English</a></p>
   <p><strong>轻量化、本地优先的专业影片管理工具</strong></p>
   <p>让每一部影片都有序可寻。</p>
   <p><kbd>Windows x64</kbd>　<kbd>v0.1.5</kbd>　<kbd>绿色便携</kbd>　<kbd>免费使用</kbd>　<kbd>MIT 开源</kbd></p>
@@ -92,7 +93,7 @@ LocalMedia 把分散在硬盘里的影片整理成一张可以筛选、核对和
 
 **Windows x64**　需要 .NET Framework 4.8 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。运行便携版无需安装 Go、Node.js 或 Office。
 
-1. 在仓库的 **Releases → Assets** 中选择 `LocalMedia-0.1.5-Windows-x64.zip`。请保留同一版本的 `SHA256SUMS.txt` 以便核对。若尚未提供发行包，可按[构建指南](docs/BUILD.md)从源码编译。
+1. 从 [v0.1.5 发行页](https://github.com/chenazh-maker/LocalMedia/releases/tag/v0.1.5) 下载 [LocalMedia-0.1.5-Windows-x64.zip](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.5/LocalMedia-0.1.5-Windows-x64.zip) 和 [SHA256SUMS.txt](https://github.com/chenazh-maker/LocalMedia/releases/download/v0.1.5/SHA256SUMS.txt) 以便核对。也可以按[构建指南](docs/BUILD.md)从源码编译。
 2. 完整解压到本机独立、可写的新目录，避开媒体库和同步目录。双击 **`LocalMedia.exe`**，保留旁边的程序、DLL 和子目录。
 3. 首次试用建议在左下角选择「仅离线」，点击「浏览」选择一份测试目录副本，点击「扫描目录」。[查看启动界面](docs/images/home.png)
 4. 先看「待核对」，确认番号和文件归属，再按缺项筛选。需要写入时，请逐项核对目标并确认。
