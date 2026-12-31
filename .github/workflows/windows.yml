@@ -1,0 +1,32 @@
+name: Windows x64
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Vet, test and build portable package
+        shell: pwsh
+        run: ./scripts/package.ps1
+      - name: Keep the package for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: LocalMedia-Windows-x64
+          path: release/*
+          if-no-files-found: error
+          retention-days: 7

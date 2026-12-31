@@ -1,0 +1,1 @@
+运行根目录的 build.ps1 即可构建两个助手。具体参数见 scripts/build-helpers.ps1。
